@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block head %}
+<style>
+    .learning-layout { display:grid; grid-template-columns: 280px 1fr; gap:16px; align-items:start; }
+    .learning-nav {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+    }
+    .learning-nav a {
+        display:block;
+        padding:8px 10px;
+        border-radius:10px;
+        color:var(--ink);
+        font-size:13px;
+        margin-bottom:4px;
+        border:1px solid transparent;
+    }
+    .learning-nav a:hover { background:#fff; border-color:var(--line); }
+    .module-card { scroll-margin-top: 24px; }
+    .module-card h2 { margin-top:0; }
+    .stage-card {
+        border:1px solid var(--line);
+        border-radius:18px;
+        padding:16px 18px;
+        background:linear-gradient(135deg, rgba(227, 245, 238, 0.85), rgba(255, 251, 239, 0.95));
+        margin-bottom:14px;
+    }
+    .stage-card h2 { margin:0 0 6px; }
+    .stage-card p { margin:0; line-height:1.6; }
+    .stage-chip {
+        display:inline-block;
+        margin-right:6px;
+        margin-top:10px;
+    }
+    .nav-stage {
+        margin-top:14px;
+        padding-top:14px;
+        border-top:1px solid var(--line);
+    }
+    .nav-stage:first-of-type {
+        margin-top:0;
+        padding-top:0;
+        border-top:0;
+    }
+    .nav-stage h4 {
+        margin:0 0 8px;
+        font-size:12px;
+        text-transform:uppercase;
+        letter-spacing:0.08em;
+        color:var(--muted);
+    }
+    .teach-grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    .triple-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-top:12px; }
+    .ask-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; margin-top:12px; }
+    .ask-box {
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:14px;
+        background:#fffdf8;
+    }
+    .ask-box h4 { margin:0 0 8px; }
+    .ask-box p { line-height:1.6; }
+    .code-box pre {
+        margin:0;
+        background:#10201a;
+        color:#d8ffeb;
+        border-color:#243e35;
+        min-height:140px;
+    }
+    .anchor-chip { margin-right:6px; margin-bottom:6px; }
+    @media (max-width: 1200px) {
+        .learning-layout, .teach-grid, .triple-grid, .ask-grid { grid-template-columns: 1fr; }
+        .learning-nav { position: static; }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>AI Security Learning Module</h1>
+    <p class="muted" style="max-width:960px">This learning path is organized the way a real AI security reviewer should think: first understand the AI system, then understand the data and control flow, then understand where agents and tooling expand risk, and finally review the deployment and threat model.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        {% for module in modules %}
+            <a class="pill review anchor-chip" href="#{{ module.slug }}">{{ module.title }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="learning-layout">
+    <aside class="card learning-nav">
+        <h3 style="margin-top:0">Topics</h3>
+        {% for stage in learning_stages %}
+            <div class="nav-stage">
+                <h4>{{ stage.title }}</h4>
+                {% for module in stage.modules %}
+                    <a href="#{{ module.slug }}">{{ module.title }}</a>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </aside>
+
+    <section>
+        {% for stage in learning_stages %}
+            <section class="stage-card">
+                <h2>{{ stage.title }}</h2>
+                <p>{{ stage.summary }}</p>
+                <div>
+                    {% for module in stage.modules %}
+                        <a class="pill review stage-chip" href="#{{ module.slug }}">{{ module.title }}</a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {% for module in stage.modules %}
+                <article id="{{ module.slug }}" class="card module-card">
+                    <div class="topline">
+                        <div>
+                            <h2>{{ module.title }}</h2>
+                            <span class="pill review">{{ module.category }}</span>
+                        </div>
+                        <a class="btn light" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back To Top</a>
+                    </div>
+
+                    <div class="teach-grid">
+                        <div class="ask-box">
+                            <h4>Explanation</h4>
+                            {% for item in module.explanation %}
+                                <p>{{ item }}</p>
+                            {% endfor %}
+                        </div>
+                        <div class="ask-box">
+                            <h4>Advanced Explanation</h4>
+                            {% for item in module.advanced %}
+                                <p>{{ item }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="triple-grid">
+                        <div class="ask-box">
+                            <h4>Difference</h4>
+                            <ul>
+                                {% for item in module.difference %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="ask-box">
+                            <h4>Examples</h4>
+                            <ul>
+                                {% for item in module.examples %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="ask-box">
+                            <h4>Simple Analogy</h4>
+                            <p>{{ module.simple_analogy }}</p>
+                        </div>
+                    </div>
+
+                    <div class="ask-box code-box" style="margin-top:12px">
+                        <h4>How It Looks In Code</h4>
+                        <pre>{{ module.code_example }}</pre>
+                    </div>
+
+                    <div class="ask-grid">
+                        <div class="ask-box">
+                            <h4>AppSec Perspective</h4>
+                            <ul>
+                                {% for item in module.appsec_checks %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="ask-box">
+                            <h4>AppSec Engineering Team</h4>
+                            <ul>
+                                {% for item in module.platform_checks %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="ask-box">
+                            <h4>InfoSec Team</h4>
+                            <ul>
+                                {% for item in module.infosec_checks %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="ask-box">
+                            <h4>Developer Self-Check</h4>
+                            <ul>
+                                {% for item in module.developer_questions %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="ask-box" style="margin-top:12px">
+                        <h4>Threat Model And Architecture Design Points</h4>
+                        <ul>
+                            {% for item in module.threat_model %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </article>
+            {% endfor %}
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

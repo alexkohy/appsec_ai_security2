@@ -1,1 +1,14 @@
-{% extends 'base.html' %}{% block content %}<h1>Assessment Blueprint</h1><div class="card"><h2>Architecture Review Pattern</h2><ol><li>Identify target type</li><li>Draw components</li><li>Connect data flows</li><li>Inspect each connection</li><li>Capture mandatory and optional controls</li><li>Generate findings and reviewer notes</li></ol></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<h1 style="margin-top:0">Lab Design Blueprint</h1>
+<div class="card">
+    <h2 style="margin-top:0">What a Good AI Security Lab Needs</h2>
+    <ul>
+        <li>A real attack story with a clear abuse path.</li>
+        <li>A specific architecture view showing data flows and trust boundaries.</li>
+        <li>Deterministic probes so the outcome is explainable to learners.</li>
+        <li>Evidence, remediation, and reviewer questions that map back to engineering work.</li>
+    </ul>
+    <p class="muted">This project now uses that structure: `lab -> probes -> execution -> findings`.</p>
+</div>
+{% endblock %}

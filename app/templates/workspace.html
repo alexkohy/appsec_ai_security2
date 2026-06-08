@@ -61,6 +61,12 @@
     .component-chip { display: inline-flex; border-radius: 999px; padding: 2px 7px; background: #eef2ff; color: #3730a3; font-size: 10px; font-weight: 900; margin-bottom: 6px; }
     .component-section { margin-top: 6px; border-top: 1px solid #eef2f7; padding-top: 6px; }
     .explain-line { font-size: 12px; color: #334155; line-height: 1.45; }
+    .scenario-box { background:#eef6ff; border:1px solid #bfdbfe; border-radius:12px; padding:10px; margin:10px 0 14px; }
+    .scenario-box h3 { margin:0 0 6px; font-size:14px; }
+    .scenario-box p { margin:6px 0; font-size:12px; color:#334155; line-height:1.45; }
+    .scenario-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .scenario-chip { background:#fff; border:1px solid #dbe4f0; border-radius:10px; padding:8px; font-size:11px; color:#334155; }
+    .scenario-chip b { display:block; color:#0f172a; margin-bottom:3px; }
     .empty-guide { color: #64748b; font-size: 12px; line-height: 1.5; }
     .side-scroll-note { background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px;font-size:11px;color:#7c2d12;margin:8px 0; }
     .jsonBox { width: 100%; height: 205px; font-family: Consolas, monospace; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; }
@@ -68,13 +74,120 @@
     .mode-help { font-size: 11px; color: #475569; margin-left: 6px; }
     .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; background: #e0f2fe; color: #075985; font-size: 11px; font-weight: 800; margin: 2px 3px 2px 0; }
     .example-select { border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px; font-weight: 700; }
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 120;
+        padding: 24px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+        width: min(520px, 100%);
+        border-radius: 24px;
+        background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+        border: 1px solid #dbe4f0;
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.24);
+        overflow: hidden;
+    }
+    .modal-head {
+        padding: 22px 24px 10px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .modal-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #fff7ed;
+        color: #c2410c;
+        font-size: 11px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .modal-title {
+        margin: 12px 0 6px;
+        font-size: 28px;
+        line-height: 1.05;
+        color: #0f172a;
+    }
+    .modal-text {
+        margin: 0;
+        color: #475569;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+    .modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid #dbe4f0;
+        background: #fff;
+        color: #475569;
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+    }
+    .modal-body {
+        padding: 0 24px 18px;
+    }
+    .modal-warning {
+        border: 1px solid #fed7aa;
+        background: #fff7ed;
+        border-radius: 16px;
+        padding: 14px 16px;
+        color: #7c2d12;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 18px 24px 24px;
+        background: #f8fbff;
+        border-top: 1px solid #e2e8f0;
+    }
+    .modal-btn {
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-weight: 800;
+        cursor: pointer;
+        background: #fff;
+        color: #0f172a;
+    }
+    .modal-btn:hover { transform: translateY(-1px); }
+    .modal-btn.cancel {
+        background: #fff;
+        color: #334155;
+    }
+    .modal-btn.confirm {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border-color: #dc2626;
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(220, 38, 38, 0.24);
+    }
 </style>
 {% endblock %}
 {% block content %}
 <div class="ws-shell">
     <aside class="lib">
-        <h2>AI Component Library</h2>
-        <p class="tiny muted">Drag components to the canvas. Connect components with arrow mode. Click the red + badge on arrows for AppSec review.</p>
+        <h2>AI Architecture Workspace</h2>
+        <p class="tiny muted">Drag AI security components to the canvas, connect trust boundaries, and use the red + badge on each flow for AppSec review.</p>
+        <div id="scenarioBrief" class="scenario-box">
+            <h3>Scenario Dossier</h3>
+            <p>Select a preset to load a realistic AI deployment pattern. This workspace is geared toward AWS-hosted applications, GitLab delivery pipelines, RAG, agentic flows, and provider governance.</p>
+        </div>
         <input id="search" placeholder="Search components..." style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
         <div id="library"></div>
     </aside>
@@ -101,6 +214,9 @@
                 <option value="awsAgentTools">AWS Agent with Lambda Tools</option>
                 <option value="awsPrivate">AWS Private Enterprise AI Platform</option>
                 <option value="cicd">GitLab CI/CD + Model Gateway</option>
+                <option value="gitlabAwsBedrock">GitLab to Bedrock on ECS</option>
+                <option value="gitlabAwsRagPlatform">GitLab to AWS Multi-Service RAG</option>
+                <option value="gitlabRuntimeAgent">GitLab to Agent Runtime on AWS</option>
                 <option value="saas">External SaaS AI Integration</option>
                 <option value="enterprise">Full Enterprise AI Platform</option>
             </select>
@@ -108,8 +224,9 @@
             <button class="tool secondary" onclick="alignSelected()">Align Selected</button>
             <button class="tool danger" onclick="deleteSelected()">Delete Selected</button>
             <button class="tool secondary" onclick="clearAll()">Clear</button>
+            <button class="tool secondary" onclick="loadFromJson()">Import</button>
             <button class="tool secondary" onclick="exportJson()">Export</button>
-            <span class="mode-help">Mouse wheel zoom · drag background in Pan mode · Shift-click multi-select</span>
+            <span class="mode-help">Mouse wheel zoom - drag background in Pan mode - Shift-click multi-select</span>
         </div>
         <div class="canvas-viewport" id="viewport">
             <div id="canvas" class="canvas">
@@ -136,11 +253,35 @@
         </div>
         <h3>Architecture Risk Summary</h3>
         <div id="riskSummary" class="safeBox">No architecture loaded.</div>
+        <h3>Scenario Review Notes</h3>
+        <div id="scenarioReview" class="infoBox">Load a scenario to see stack assumptions, major trust boundaries, and what to challenge in a developer architecture review.</div>
         <h3>Architecture Component Guide</h3>
         <div id="componentGuide" class="infoBox">
             Draw or load an architecture. This area will explain each component in the diagram from beginner to advanced level and show the AppSec point of view.
         </div>
     </aside>
+</div>
+
+<div id="confirmModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-head">
+            <div>
+                <span class="modal-kicker">Workspace Action</span>
+                <h3 id="confirmTitle" class="modal-title">Clear architecture workspace?</h3>
+                <p class="modal-text">This will remove all components, trust boundaries, and flow annotations from the current canvas.</p>
+            </div>
+            <button id="confirmClose" class="modal-close" type="button" aria-label="Close confirmation">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-warning">
+                Use this only if you want to reset the current diagram. Export the architecture first if you may need this view again.
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button id="confirmCancel" class="modal-btn cancel" type="button">Keep Diagram</button>
+            <button id="confirmAccept" class="modal-btn confirm" type="button">Clear Workspace</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -151,10 +292,36 @@ const components = [
 ['Agents & MCP','🕹️','Agent Orchestrator','Plans and coordinates tool calls'],['Agents & MCP','🧰','Tool Registry','Approved tool catalog'],['Agents & MCP','🔧','API Tool / Function','Callable backend/API function'],['Agents & MCP','🔌','MCP Client','Client that discovers and calls MCP tools'],['Agents & MCP','🌉','MCP Gateway','Policy gateway for MCP calls'],['Agents & MCP','🖥️','MCP Server','Exposes tools, resources, and prompts'],['Agents & MCP','🧠','Agent Memory','Stored memory or chat history'],
 ['Cloud & DevOps','☁️','AWS Account','Cloud environment and IAM boundary'],['Cloud & DevOps','🪣','AWS S3','Object/document storage'],['Cloud & DevOps','λ','AWS Lambda','Serverless functions'],['Cloud & DevOps','🌐','API Gateway','API front door'],['Cloud & DevOps','🪨','AWS Bedrock','AWS managed model provider'],['Cloud & DevOps','🦊','GitLab','Source code and CI/CD platform'],['Cloud & DevOps','🚀','CI/CD Pipeline','Build/deploy workflow'],['Cloud & DevOps','📈','Monitoring / SIEM','Detection, alerts, audit trails'],['Cloud & DevOps','🧾','AI Audit Logs','Prompt, response, and tool logs'],['Cloud & DevOps','🏢','Internal API / Database','Enterprise systems and records'],['Cloud & DevOps','🌍','External SaaS','Third-party services']
 ];
+components.push(
+    ['Cloud & DevOps','ECS','AWS ECS / Fargate','Container runtime for AI services'],
+    ['Cloud & DevOps','EKS','AWS EKS','Kubernetes-based AI runtime'],
+    ['Cloud & DevOps','ECR','Container Registry','Stores deployable images and artifacts'],
+    ['Cloud & DevOps','IAM','IAM Role / Policy','Execution identity and cloud permissions'],
+    ['Cloud & DevOps','WAF','WAF / CloudFront','Edge filtering, bot control, and CDN'],
+    ['Cloud & DevOps','RUN','GitLab Runner','Runner that executes CI jobs and deploy steps']
+);
 
-let nodes = [], edges = [], mode = 'select', scale = 1, pan = {x: 40, y: 40}, drag = null, connectSource = null, selected = new Set(), edgeSelected = null, edgeStyle = 'curve';
+const scenarioCatalog = {
+    basic:{title:'Basic AI Assistant',stack:'Simple app to model the minimum prompt flow.',focus:'Use this only for quick prompt-flow discussions. It is not intended as a production deployment reference.',trust:'User -> app -> prompt builder -> model.'},
+    gateway:{title:'Gateway-Controlled LLM App',stack:'Application backend with a mandatory model gateway.',focus:'Good default for teams that want to verify provider control, logging, and cost governance.',trust:'User -> app -> prompt builder -> gateway -> model provider.'},
+    ragTenant:{title:'Multi-Tenant RAG',stack:'App, retriever, vector store, knowledge base, policy enforcement, and tenant-aware retrieval.',focus:'Use this when developers claim RAG is permission-aware and want to prove it.',trust:'Identity and tenant context must be attached before retrieval and preserved through the vector layer.'},
+    awsServerless:{title:'AWS Serverless AI Assistant',stack:'Chatbot through API Gateway and Lambda with Bedrock, vault, and monitoring.',focus:'Useful for teams building greenfield AI features fully on AWS managed services.',trust:'Internet/API boundary, Lambda execution role, provider path, and telemetry path.'},
+    awsPrivate:{title:'AWS Private Enterprise AI Platform',stack:'Private AI platform with auth, guardrails, model gateway, Bedrock, audit logs, and monitoring.',focus:'Best fit for central platform teams defining a standard internal AI architecture.',trust:'Auth, gateway, logging, and cloud-account boundaries.'},
+    cicd:{title:'GitLab CI/CD to AWS Runtime',stack:'GitLab source, GitLab Runner, CI pipeline, container registry, and deployed runtime on AWS.',focus:'Use this for delivery-chain reviews where prompt templates, secrets, and deployment permissions matter as much as runtime controls.',trust:'Source code -> pipeline -> artifact -> runtime -> model gateway.'},
+    gitlabAwsBedrock:{title:'GitLab to Bedrock on ECS',stack:'GitLab, runner, CI/CD, registry, ECS runtime, API Gateway, gateway, Bedrock, secrets, and monitoring.',focus:'Matches a common enterprise pattern where the AI app is containerized and deployed behind managed AWS entry points.',trust:'CI secrets, registry trust, ECS task role, runtime-to-provider path, and log redaction.'},
+    gitlabAwsRagPlatform:{title:'GitLab to AWS Multi-Service RAG',stack:'GitLab delivery into API Gateway, ECS runtime, RAG retriever, vector store, S3 knowledge source, gateway, and Bedrock.',focus:'For real RAG products where document permissions, ingestion, and deployment chain controls all need review.',trust:'Pipeline -> runtime -> retriever -> vector and storage -> provider.'},
+    gitlabRuntimeAgent:{title:'GitLab to Agent Runtime on AWS',stack:'GitLab pipeline deploying an agent service with tools, approval gate, Lambda functions, MCP, and Bedrock.',focus:'Use when teams are operationalizing agents that can read and write enterprise data.',trust:'Pipeline -> agent runtime -> tool registry -> write paths -> approval and monitoring.'},
+    enterprise:{title:'Full Enterprise AI Platform',stack:'Combined RAG, agent, MCP, Bedrock, logging, monitoring, and secrets for broad threat-model workshops.',focus:'Best for platform architecture reviews, but use the narrower presets for product-specific reviews.',trust:'Multiple trust boundaries across user, app, retrieval, tooling, provider, and control planes.'}
+};
+
+let nodes = [], edges = [], mode = 'select', scale = 1, pan = {x: 40, y: 40}, drag = null, connectSource = null, selected = new Set(), edgeSelected = null, edgeStyle = 'curve', currentScenario = 'enterprise';
 let idSeq = 1, edgeSeq = 1;
 const canvas = document.getElementById('canvas'), svg = document.getElementById('edges'), viewport = document.getElementById('viewport');
+const confirmModal = document.getElementById('confirmModal');
+const confirmAccept = document.getElementById('confirmAccept');
+const confirmCancel = document.getElementById('confirmCancel');
+const confirmClose = document.getElementById('confirmClose');
+let confirmAction = null;
 
 function renderLibrary(filter='') {
     const lib = document.getElementById('library'); lib.innerHTML = '';
@@ -177,6 +344,15 @@ curveBtn.onclick=()=>{ edgeStyle=edgeStyle==='curve'?'straight':'curve'; curveBt
 exampleSelect.onchange=e=>{ if(e.target.value) { loadExample(e.target.value); e.target.value=''; }};
 function applyTransform(){ canvas.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${scale})`; zoomCount.textContent = Math.round(scale*100)+'%'; }
 applyTransform();
+function updateScenarioNarrative(){
+    const info = scenarioCatalog[currentScenario] || {title:currentScenario || 'Custom workspace',stack:'Custom or legacy preset loaded into the architecture canvas.',focus:'Use this view to validate whether the deployed AI path matches what engineering claims to run in production.',trust:'Review the strongest trust boundary in the diagram and verify the controls outside the model.'};
+    const brief = document.getElementById('scenarioBrief');
+    const review = document.getElementById('scenarioReview');
+    if(!brief || !review) return;
+    brief.innerHTML = `<h3>${info.title}</h3><p>${info.stack}</p><div class="scenario-grid"><div class="scenario-chip"><b>Review focus</b>${info.focus}</div><div class="scenario-chip"><b>Trust boundary</b>${info.trust}</div></div>`;
+    review.innerHTML = `<b>Scenario context</b><br>${info.focus}<div class="evidenceHint"><b>Challenge the team on:</b> artifact trust, IAM boundaries, gateway enforcement, runtime logging, and whether the deployed path matches the diagram.</div>`;
+}
+updateScenarioNarrative();
 function toCanvas(cx, cy){ const r=viewport.getBoundingClientRect(); return {x:(cx-r.left-pan.x)/scale, y:(cy-r.top-pan.y)/scale}; }
 viewport.ondragover=e=>e.preventDefault();
 viewport.ondrop=e=>{ e.preventDefault(); const p=toCanvas(e.clientX,e.clientY); addNode(e.dataTransfer.getData('type'), e.dataTransfer.getData('icon'), p.x, p.y); };
@@ -219,8 +395,47 @@ function removeNode(id){ nodes=nodes.filter(n=>n.id!==id); edges=edges.filter(e=
 function deleteSelected(){ if(edgeSelected){ edges=edges.filter(e=>e.id!==edgeSelected); edgeSelected=null; } nodes=nodes.filter(n=>!selected.has(n.id)); edges=edges.filter(e=>nodes.some(n=>n.id===e.from)&&nodes.some(n=>n.id===e.to)); selected.clear(); draw(); }
 function selectAllNodes(){ selected=new Set(nodes.map(n=>n.id)); edgeSelected=null; draw(); }
 function alignSelected(){ const arr=nodes.filter(n=>selected.has(n.id)); if(arr.length<2)return; arr.sort((a,b)=>a.x-b.x); const y=arr[0].y; arr.forEach((n,i)=>{n.y=y; n.x=arr[0].x+i*245;}); draw(); }
-function clearAll(){ if(confirm('Clear workspace?')){ nodes=[]; edges=[]; selected.clear(); edgeSelected=null; draw(); } }
-document.addEventListener('keydown',e=>{ if(e.key==='Delete'||e.key==='Backspace') deleteSelected(); if(e.key.toLowerCase()==='c') setMode('connect'); if(e.key.toLowerCase()==='v') setMode('select'); if(e.key.toLowerCase()==='p') setMode('pan'); });
+function openConfirmModal(action){
+    confirmAction = action;
+    confirmModal.classList.add('open');
+    confirmModal.setAttribute('aria-hidden', 'false');
+    confirmAccept.focus();
+}
+function closeConfirmModal(){
+    confirmModal.classList.remove('open');
+    confirmModal.setAttribute('aria-hidden', 'true');
+    confirmAction = null;
+}
+function clearAll(){
+    openConfirmModal(() => {
+        nodes = [];
+        edges = [];
+        selected.clear();
+        edgeSelected = null;
+        draw();
+    });
+}
+confirmAccept.onclick = () => {
+    if(confirmAction) confirmAction();
+    closeConfirmModal();
+};
+confirmCancel.onclick = closeConfirmModal;
+confirmClose.onclick = closeConfirmModal;
+confirmModal.onclick = e => { if(e.target === confirmModal) closeConfirmModal(); };
+document.addEventListener('keydown',e=>{
+    if(confirmModal.classList.contains('open')){
+        if(e.key==='Escape') closeConfirmModal();
+        if(e.key==='Enter'){
+            e.preventDefault();
+            confirmAccept.click();
+        }
+        return;
+    }
+    if(e.key==='Delete'||e.key==='Backspace') deleteSelected();
+    if(e.key.toLowerCase()==='c') setMode('connect');
+    if(e.key.toLowerCase()==='v') setMode('select');
+    if(e.key.toLowerCase()==='p') setMode('pan');
+});
 
 const explanations={
 'auth':'This verifies that the user or service identity is known and that permissions are checked before data or tools are accessed. Never rely on the LLM to decide who is allowed to see data.',
@@ -299,6 +514,14 @@ function recommendationForConnection(a,b,r){
     return `Recommended AppSec explanation for ${flow}: treat this as a trust-boundary/data-flow review. Confirm what data crosses this connection, whether it is authenticated and authorized, whether it is logged, and what control prevents misuse. Evidence to request: API contract, data classification, access control proof, logs, and failure-mode behavior.`;
 }
 
+Object.assign(componentDocs, {
+'AWS ECS / Fargate':{cat:'AWS Runtime',basic:'Container runtime for an AI application or API.',advanced:'A common enterprise pattern is GitLab building an image, pushing to a registry, and deploying that image to ECS tasks behind API Gateway or an ALB.',appsec:'Review task role permissions, image provenance, network boundaries, secret injection, egress controls, and whether developers can bypass the model gateway from the running container.'},
+'AWS EKS':{cat:'Kubernetes Runtime',basic:'Managed Kubernetes runtime for AI services and supporting workloads.',advanced:'Teams use EKS for multi-service AI platforms where the app, retriever, gateway, and agents run as separate services.',appsec:'Check workload identity, namespace isolation, secret delivery, network policies, admission controls, and whether prompt or model services are exposed internally without policy enforcement.'},
+'Container Registry':{cat:'Software Supply Chain',basic:'Stores the container images deployed to AWS runtimes.',advanced:'The registry becomes part of the trust chain between GitLab CI and the running AI workload.',appsec:'Validate who can push images, whether scans/signatures are enforced, retention rules, and whether emergency rollback to a known-good image exists.'},
+'IAM Role / Policy':{cat:'Cloud Authorization',basic:'Defines what the running workload or pipeline can access in AWS.',advanced:'In AI systems this often controls Bedrock, S3, Secrets Manager, logs, vector data, and internal APIs.',appsec:'Demand least privilege, separate deploy and runtime roles, denied-by-default cross-account access, and proof that the role cannot read unrelated data sets or secrets.'},
+'WAF / CloudFront':{cat:'Edge Control',basic:'Filters internet traffic before it reaches the application.',advanced:'Common for public AI assistants exposed on the web, especially when teams want rate controls, bot filtering, and edge protections.',appsec:'Review rate limits, bot controls, path protection, logging, geo restrictions if needed, and whether AI endpoints are separated from general web endpoints.'},
+'GitLab Runner':{cat:'Delivery Execution',basic:'Executes build, test, scan, and deploy jobs from GitLab CI.',advanced:'The runner often holds the most dangerous short-lived credentials in the delivery chain because it can build images and deploy to AWS.',appsec:'Check runner trust model, secret handling, job isolation, artifact retention, branch protection, and whether untrusted merge requests can reach privileged deploy jobs.'}
+});
 function docFor(type){ return componentDocs[type] || {cat:'Architecture Component',basic:'A component in the AI architecture.',advanced:'Understand what data enters, what processing occurs, and what leaves this component.',appsec:'Identify owner, trust boundary, authentication, authorization, logging, redaction, and failure behavior.'}; }
 function componentCard(n){ const d=docFor(n.type); const rec=recommendationForComponent(n.type); return `<div class="component-card"><span class="component-chip">${d.cat}</span><h4>${n.icon||'□'} ${n.type}</h4><div class="component-section"><b>Basic explanation</b><div class="explain-line">${d.basic}</div></div><div class="component-section"><b>Advanced / real-world view</b><div class="explain-line">${d.advanced}</div></div><div class="component-section"><b>AppSec point of view</b><div class="explain-line">${d.appsec}</div><div class="evidenceHint"><b>Recommended explanation:</b> ${rec}</div></div></div>`; }
 function updateComponentGuide(){
@@ -316,18 +539,23 @@ const ruleMap=[
 {s:'AI Product App',t:'Secrets Manager / Vault',short:'Secret retrieval',mand:['Use managed secret store','Do not store secrets in code, prompts, or logs','Enforce least-privilege IAM'],opt:['Automatic rotation','Secret access alerts'],q:['Where are provider/API keys stored?','Who can read or rotate the secrets?']},
 {s:'Model Gateway',t:'LLM / Foundation Model',short:'Provider call',mand:['Use approved provider/model only','Apply rate and cost controls','Confirm data residency and vendor approval','Apply prompt/response logging policy'],opt:['Fallback model policy','Model risk tiering','Provider incident playbook'],q:['Which provider processes the data?','Is customer data allowed for this model?','Can this model be used for regulated data?']},
 {s:'Input Guardrail',t:'Model Gateway',short:'Input control',mand:['Define blocking policy clearly','Log guardrail decisions safely','Do not treat guardrails as authorization'],opt:['Adversarial bypass testing','Policy tuning and metrics'],q:['What happens on guardrail failure?','Can users bypass the guardrail path?']},
-{s:'Output Guardrail',t:'AI Product App',short:'Output control',mand:['Treat model output as untrusted','Encode output before rendering','Block sensitive or unsafe output'],opt:['Citation verification','Human review for high-risk responses'],q:['Can model output execute as HTML/code?','Are citations verified?']}
+{s:'Output Guardrail',t:'AI Product App',short:'Output control',mand:['Treat model output as untrusted','Encode output before rendering','Block sensitive or unsafe output'],opt:['Citation verification','Human review for high-risk responses'],q:['Can model output execute as HTML/code?','Are citations verified?']},
+{s:'GitLab',t:'GitLab Runner',short:'CI trust',mand:['Restrict who can run privileged pipelines','Protect deploy jobs and variables','Audit runner ownership and isolation'],opt:['Separate shared and privileged runners','Use ephemeral runners for production deploys'],q:['Can untrusted merge requests reach deploy credentials?','Who owns the runner and its host?']},
+{s:'CI/CD Pipeline',t:'Container Registry',short:'Artifact integrity',mand:['Scan and sign images before push','Restrict image tags used for deploy','Record build provenance for the shipped artifact'],opt:['Enforce immutable tags','Require vulnerability exceptions to be approved'],q:['How do you know the runtime image came from an approved pipeline?','Can developers overwrite a production tag?']},
+{s:'Container Registry',t:'AWS ECS / Fargate',short:'Runtime deployment',mand:['Deploy only approved images','Use separate deploy and runtime IAM roles','Restrict runtime egress and secret access'],opt:['Admission checks on image digest','Rollback to last known-good image'],q:['What prevents a tampered image from being deployed?','What IAM role does the runtime assume?']},
+{s:'API Gateway',t:'AWS Lambda',short:'AWS entrypoint',mand:['Authenticate requests before function execution','Validate request schema and size','Limit abuse with throttling and logging'],opt:['WAF in front of public routes','Separate public and privileged endpoints'],q:['Which AI routes are internet-facing?','Are auth failures logged and alertable?']},
+{s:'API Gateway',t:'AWS ECS / Fargate',short:'Public to container path',mand:['Authenticate requests before container routing','Separate AI endpoints from general application routes','Log request identity and rate controls'],opt:['Use WAF or CloudFront for edge filtering','Apply zero-trust service segmentation'],q:['Can a public route reach internal-only AI operations?','How do you isolate admin or evaluation endpoints?']}
 ];
 function checksFor(a,b){ let r=ruleMap.find(x=>(a.type.includes(x.s)||x.s.includes(a.type))&&(b.type.includes(x.t)||x.t.includes(b.type))); if(!r)r={short:'AppSec',mand:['Identify the data crossing this connection','Confirm authentication and authorization','Validate input and output schema','Confirm logging, redaction, and retention requirements','Define owner and failure mode'],opt:['Rate limiting and abuse detection','Monitoring and anomaly alerts','Document this trust boundary in threat model'],q:['What data flows here?','Who can access it?','Where is it logged?','What happens if this component is compromised?']}; return r; }
 function showEdgeReview(e){ const a=nodes.find(n=>n.id===e.from), b=nodes.find(n=>n.id===e.to), r=checksFor(a,b); const rec=recommendationForConnection(a,b,r); reviewPanel.className=''; reviewPanel.innerHTML=`<h3>Connection Review</h3><div class="infoBox"><div class="review-title">${a.icon} ${a.type} → ${b.icon} ${b.type}</div><p class="muted">Flow type: <b>${r.short}</b>. Click each + to understand the check in simple terms.</p></div><div class="recommendBox"><b>Recommended AppSec explanation</b><div class="recommendText">${rec}</div></div><div class="dangerBox"><b>Mandatory checks</b>${checkList(r.mand)}</div><div class="safeBox"><b>Optional hardening</b>${checkList(r.opt)}</div><div class="qBox"><b>Developer questions</b>${checkList(r.q)}</div>`; }
 function showNodeReview(n){ const d=docFor(n.type); const rec=recommendationForComponent(n.type); reviewPanel.className=''; reviewPanel.innerHTML=`<h3>Component Review</h3><div class="infoBox"><div class="review-title">${n.icon} ${n.type}</div><span class="component-chip">${d.cat}</span><p><b>Basic:</b> ${d.basic}</p><p><b>Advanced:</b> ${d.advanced}</p><p><b>AppSec view:</b> ${d.appsec}</p></div><div class="recommendBox"><b>Recommended AppSec explanation</b><div class="recommendText">${rec}</div></div><div class="dangerBox"><b>Mandatory component checks</b>${checkList(['Classify data entering and leaving this component','Identify component owner and trust boundary','Confirm authentication, authorization, and least privilege','Confirm safe logging, redaction, and retention requirements'])}</div><div class="safeBox"><b>Optional hardening</b>${checkList(['Add monitoring and alerting for unusual behavior','Document this component in threat model and data-flow diagram','Define incident response owner and rollback plan'])}</div><div class="qBox"><b>Questions to ask developers</b>${checkList(['What inputs can reach this component?','Can it access secrets, tools, documents, or user data?','What happens if this component is bypassed or compromised?'])}</div>`; }
-function updateRisk(){ const types=nodes.map(n=>n.type); const has=t=>types.some(x=>x.includes(t)); const texts=[]; if(has('RAG')&&!has('Vector Database'))texts.push('RAG component exists but Vector Database is not shown. Confirm retrieval/storage design.'); if(has('Vector Database')&&!has('AuthN/AuthZ'))texts.push('Vector DB exists without AuthN/AuthZ in diagram. Verify permission-filtered retrieval.'); if(has('Agent')&&!has('Human Approval'))texts.push('Agent exists without Human Approval Gate. Write/destructive actions may need approval.'); if(has('MCP Server')&&!has('MCP Gateway'))texts.push('MCP Server exists without MCP Gateway. Verify MCP auth, authorization, and tool policy.'); if(has('LLM')&&!has('Model Gateway'))texts.push('LLM exists without Model Gateway. Verify provider governance and logging controls.'); if(has('System Prompt')&&has('Secrets Manager / Vault')===false)texts.push('System Prompt exists. Confirm no secrets, credentials, or authorization logic are stored in prompts.'); riskSummary.className=texts.length?'dangerBox':'safeBox'; riskSummary.innerHTML=texts.length?'<b>Review these architecture risks:</b><ul>'+texts.map(x=>`<li>${x}</li>`).join('')+'</ul>':'No major missing-control patterns detected for current diagram.'; }
-function updatePanels(){ nodeCount.textContent=nodes.length; edgeCount.textContent=edges.length; selCount.textContent=selected.size; updateRisk(); updateComponentGuide(); }
+function updateRisk(){ const types=nodes.map(n=>n.type); const has=t=>types.some(x=>x.includes(t)); const texts=[]; if(has('RAG')&&!has('Vector Database'))texts.push('RAG component exists but Vector Database is not shown. Confirm retrieval/storage design.'); if(has('Vector Database')&&!has('AuthN/AuthZ'))texts.push('Vector DB exists without AuthN/AuthZ in diagram. Verify permission-filtered retrieval.'); if(has('Agent')&&!has('Human Approval'))texts.push('Agent exists without Human Approval Gate. Write/destructive actions may need approval.'); if(has('MCP Server')&&!has('MCP Gateway'))texts.push('MCP Server exists without MCP Gateway. Verify MCP auth, authorization, and tool policy.'); if(has('LLM')&&!has('Model Gateway'))texts.push('LLM exists without Model Gateway. Verify provider governance and logging controls.'); if(has('System Prompt')&&has('Secrets Manager / Vault')===false)texts.push('System Prompt exists. Confirm no secrets, credentials, or authorization logic are stored in prompts.'); if(has('GitLab')&&!has('GitLab Runner'))texts.push('GitLab is shown without a runner. Confirm where CI jobs execute and how deploy credentials are isolated.'); if((has('AWS ECS / Fargate')||has('AWS EKS')||has('AWS Lambda'))&&!has('IAM Role / Policy'))texts.push('AWS runtime is present without an IAM role/policy node. Review runtime identity, secret access, and least privilege.'); if((has('AWS ECS / Fargate')||has('AWS EKS'))&&!has('Container Registry'))texts.push('Container runtime exists without a registry in the diagram. Confirm artifact provenance and image promotion path.'); if(has('API Gateway')&&!has('AuthN/AuthZ'))texts.push('API Gateway is shown without explicit auth. Verify identity, throttling, and separation between public and privileged AI routes.'); riskSummary.className=texts.length?'dangerBox':'safeBox'; riskSummary.innerHTML=texts.length?'<b>Review these architecture risks:</b><ul>'+texts.map(x=>`<li>${x}</li>`).join('')+'</ul>':'No major missing-control patterns detected for current diagram.'; }
+function updatePanels(){ nodeCount.textContent=nodes.length; edgeCount.textContent=edges.length; selCount.textContent=selected.size; updateRisk(); updateScenarioNarrative(); updateComponentGuide(); }
 function loadFromJson(){ const raw = prompt('Paste exported architecture JSON here:'); if(!raw) return; try{ const o=JSON.parse(raw); nodes=o.nodes||[]; edges=o.edges||[]; idSeq=Math.max(1,...nodes.map(n=>parseInt(String(n.id).replace('n',''))||0))+1; edgeSeq=Math.max(1,...edges.map(e=>parseInt(String(e.id).replace('e',''))||0))+1; selected.clear(); edgeSelected=null; draw(); }catch(e){ alert('Invalid JSON'); } }
 function exportJson(){ const data=JSON.stringify({nodes,edges},null,2); navigator.clipboard.writeText(data); alert('Architecture JSON copied to clipboard.'); }
 function add(type,x,y){ const c=components.find(v=>v[2]===type); addNode(type,c?c[1]:'□',x,y); }
 function connect(from,to){ const a=nodes.find(n=>n.type===from), b=nodes.find(n=>n.type===to); if(a&&b) edges.push({id:'e'+edgeSeq++, from:a.id, to:b.id, style:edgeStyle}); }
-function loadExample(name){ nodes=[]; edges=[]; idSeq=1; edgeSeq=1; selected.clear(); edgeSelected=null; pan={x:45,y:45}; scale=.92; applyTransform();
+function loadExample(name){ currentScenario=name||currentScenario; nodes=[]; edges=[]; idSeq=1; edgeSeq=1; selected.clear(); edgeSelected=null; pan={x:45,y:45}; scale=.92; applyTransform();
  if(name==='basic'){ add('User',70,130); add('Chatbot / AI Assistant',320,130); add('AI Product App',570,130); add('Prompt Builder',820,130); add('LLM / Foundation Model',1070,130); connect('User','Chatbot / AI Assistant');connect('Chatbot / AI Assistant','AI Product App');connect('AI Product App','Prompt Builder');connect('Prompt Builder','LLM / Foundation Model'); }
  if(name==='direct'){ loadExample('basic'); }
  if(name==='gateway'){ add('User',60,140); add('Chatbot / AI Assistant',300,140); add('AI Product App',540,140); add('Prompt Builder',780,140); add('Model Gateway',1020,140); add('LLM / Foundation Model',1260,140); add('AI Audit Logs',1020,285); connect('User','Chatbot / AI Assistant');connect('Chatbot / AI Assistant','AI Product App');connect('AI Product App','Prompt Builder');connect('Prompt Builder','Model Gateway');connect('Model Gateway','LLM / Foundation Model');connect('Model Gateway','AI Audit Logs'); }
@@ -342,10 +570,14 @@ function loadExample(name){ nodes=[]; edges=[]; idSeq=1; edgeSeq=1; selected.cle
  if(name==='awsRagS3'){ add('User',60,150);add('AI Product App',300,150);add('API Gateway',540,150);add('AWS Lambda',780,150);add('Model Gateway',1020,150);add('AWS Bedrock',1260,150);add('RAG Retriever',780,330);add('Vector Database',1020,330);add('AWS S3',1260,330);add('Embedding Model',1020,480);add('AuthN/AuthZ',540,330);add('Monitoring / SIEM',1260,480);connect('User','AI Product App');connect('AI Product App','API Gateway');connect('API Gateway','AWS Lambda');connect('AWS Lambda','Model Gateway');connect('Model Gateway','AWS Bedrock');connect('AWS Lambda','RAG Retriever');connect('RAG Retriever','Vector Database');connect('Vector Database','AWS S3');connect('AWS S3','Embedding Model');connect('AuthN/AuthZ','RAG Retriever');connect('Model Gateway','Monitoring / SIEM'); }
  if(name==='awsAgentTools'){ add('User',60,150);add('AI Product App',300,150);add('Agent Orchestrator',540,150);add('Tool Registry',780,150);add('AWS Lambda',1020,150);add('Internal API / Database',1260,150);add('Human Approval Gate',1020,310);add('Secrets Manager / Vault',780,310);add('Monitoring / SIEM',1260,310);connect('User','AI Product App');connect('AI Product App','Agent Orchestrator');connect('Agent Orchestrator','Tool Registry');connect('Tool Registry','AWS Lambda');connect('AWS Lambda','Internal API / Database');connect('Human Approval Gate','AWS Lambda');connect('AWS Lambda','Secrets Manager / Vault');connect('AWS Lambda','Monitoring / SIEM'); }
  if(name==='awsPrivate'){ add('User',60,150);add('Chatbot / AI Assistant',300,150);add('AI Product App',540,150);add('API Gateway',780,150);add('AuthN/AuthZ',780,10);add('Input Guardrail',1020,10);add('Model Gateway',1020,150);add('AWS Bedrock',1260,150);add('AWS Account',1500,150);add('Output Guardrail',1260,10);add('AI Audit Logs',1020,310);add('Monitoring / SIEM',1260,310);add('Secrets Manager / Vault',780,310);connect('User','Chatbot / AI Assistant');connect('Chatbot / AI Assistant','AI Product App');connect('AI Product App','API Gateway');connect('API Gateway','Model Gateway');connect('AuthN/AuthZ','API Gateway');connect('Input Guardrail','Model Gateway');connect('Model Gateway','AWS Bedrock');connect('AWS Bedrock','AWS Account');connect('AWS Bedrock','Output Guardrail');connect('Output Guardrail','AI Product App');connect('Model Gateway','AI Audit Logs');connect('AI Audit Logs','Monitoring / SIEM');connect('AI Product App','Secrets Manager / Vault'); }
- if(name==='cicd'){ add('GitLab',80,150);add('CI/CD Pipeline',330,150);add('AI Product App',580,150);add('Prompt Builder',830,150);add('Model Gateway',1080,150);add('LLM / Foundation Model',1330,150);add('Secrets Manager / Vault',580,320);add('Monitoring / SIEM',1080,320);connect('GitLab','CI/CD Pipeline');connect('CI/CD Pipeline','AI Product App');connect('AI Product App','Prompt Builder');connect('Prompt Builder','Model Gateway');connect('Model Gateway','LLM / Foundation Model');connect('AI Product App','Secrets Manager / Vault');connect('Model Gateway','Monitoring / SIEM'); }
+ if(name==='cicd'){ add('GitLab',60,160);add('GitLab Runner',300,160);add('CI/CD Pipeline',540,160);add('Container Registry',780,160);add('AWS ECS / Fargate',1020,160);add('AI Product App',1260,160);add('Model Gateway',1500,160);add('AWS Bedrock',1740,160);add('IAM Role / Policy',1020,320);add('Secrets Manager / Vault',1260,320);add('Monitoring / SIEM',1500,320);connect('GitLab','GitLab Runner');connect('GitLab Runner','CI/CD Pipeline');connect('CI/CD Pipeline','Container Registry');connect('Container Registry','AWS ECS / Fargate');connect('AWS ECS / Fargate','AI Product App');connect('AI Product App','Model Gateway');connect('Model Gateway','AWS Bedrock');connect('AWS ECS / Fargate','IAM Role / Policy');connect('AI Product App','Secrets Manager / Vault');connect('Model Gateway','Monitoring / SIEM'); }
+ if(name==='gitlabAwsBedrock'){ add('User',40,120);add('WAF / CloudFront',250,120);add('API Gateway',480,120);add('AWS ECS / Fargate',720,120);add('AI Product App',960,120);add('Prompt Builder',1200,120);add('Model Gateway',1440,120);add('AWS Bedrock',1680,120);add('GitLab',40,360);add('GitLab Runner',280,360);add('CI/CD Pipeline',520,360);add('Container Registry',760,360);add('IAM Role / Policy',1000,360);add('Secrets Manager / Vault',1240,360);add('Monitoring / SIEM',1480,360);connect('User','WAF / CloudFront');connect('WAF / CloudFront','API Gateway');connect('API Gateway','AWS ECS / Fargate');connect('AWS ECS / Fargate','AI Product App');connect('AI Product App','Prompt Builder');connect('Prompt Builder','Model Gateway');connect('Model Gateway','AWS Bedrock');connect('GitLab','GitLab Runner');connect('GitLab Runner','CI/CD Pipeline');connect('CI/CD Pipeline','Container Registry');connect('Container Registry','AWS ECS / Fargate');connect('AWS ECS / Fargate','IAM Role / Policy');connect('AI Product App','Secrets Manager / Vault');connect('Model Gateway','Monitoring / SIEM'); }
+ if(name==='gitlabAwsRagPlatform'){ add('User',40,120);add('WAF / CloudFront',250,120);add('API Gateway',480,120);add('AWS ECS / Fargate',720,120);add('AI Product App',960,120);add('AuthN/AuthZ',960,-20);add('RAG Retriever',1200,260);add('Vector Database',1440,260);add('AWS S3',1680,260);add('Embedding Model',1440,410);add('Model Gateway',1200,120);add('AWS Bedrock',1440,120);add('GitLab',40,430);add('GitLab Runner',280,430);add('CI/CD Pipeline',520,430);add('Container Registry',760,430);add('IAM Role / Policy',960,430);add('Secrets Manager / Vault',1200,430);add('Monitoring / SIEM',1440,430);connect('User','WAF / CloudFront');connect('WAF / CloudFront','API Gateway');connect('API Gateway','AWS ECS / Fargate');connect('AWS ECS / Fargate','AI Product App');connect('AuthN/AuthZ','AI Product App');connect('AI Product App','Model Gateway');connect('Model Gateway','AWS Bedrock');connect('AI Product App','RAG Retriever');connect('RAG Retriever','Vector Database');connect('Vector Database','AWS S3');connect('AWS S3','Embedding Model');connect('GitLab','GitLab Runner');connect('GitLab Runner','CI/CD Pipeline');connect('CI/CD Pipeline','Container Registry');connect('Container Registry','AWS ECS / Fargate');connect('AWS ECS / Fargate','IAM Role / Policy');connect('AI Product App','Secrets Manager / Vault');connect('Model Gateway','Monitoring / SIEM'); }
+ if(name==='gitlabRuntimeAgent'){ add('User',40,120);add('API Gateway',270,120);add('AWS ECS / Fargate',500,120);add('AI Product App',730,120);add('Agent Orchestrator',960,120);add('Tool Registry',1190,120);add('AWS Lambda',1420,120);add('Internal API / Database',1650,120);add('Human Approval Gate',1420,280);add('MCP Client',960,440);add('MCP Gateway',1190,440);add('MCP Server',1420,440);add('Model Gateway',730,280);add('AWS Bedrock',960,280);add('GitLab',40,440);add('GitLab Runner',270,440);add('CI/CD Pipeline',500,440);add('Container Registry',730,440);add('IAM Role / Policy',500,280);add('Secrets Manager / Vault',1190,280);add('Monitoring / SIEM',1650,280);connect('User','API Gateway');connect('API Gateway','AWS ECS / Fargate');connect('AWS ECS / Fargate','AI Product App');connect('AI Product App','Agent Orchestrator');connect('Agent Orchestrator','Tool Registry');connect('Tool Registry','AWS Lambda');connect('AWS Lambda','Internal API / Database');connect('Human Approval Gate','AWS Lambda');connect('AI Product App','Model Gateway');connect('Model Gateway','AWS Bedrock');connect('AI Product App','MCP Client');connect('MCP Client','MCP Gateway');connect('MCP Gateway','MCP Server');connect('GitLab','GitLab Runner');connect('GitLab Runner','CI/CD Pipeline');connect('CI/CD Pipeline','Container Registry');connect('Container Registry','AWS ECS / Fargate');connect('AWS ECS / Fargate','IAM Role / Policy');connect('AI Product App','Secrets Manager / Vault');connect('AWS Lambda','Monitoring / SIEM');connect('Model Gateway','Monitoring / SIEM'); }
  if(name==='saas'){ add('User',60,150);add('AI Product App',300,150);add('Model Gateway',540,150);add('External SaaS',780,150);add('LLM / Foundation Model',1020,150);add('Output Guardrail',1020,10);add('AI Audit Logs',540,310);add('Monitoring / SIEM',780,310);connect('User','AI Product App');connect('AI Product App','Model Gateway');connect('Model Gateway','External SaaS');connect('External SaaS','LLM / Foundation Model');connect('LLM / Foundation Model','Output Guardrail');connect('Output Guardrail','AI Product App');connect('Model Gateway','AI Audit Logs');connect('AI Audit Logs','Monitoring / SIEM'); }
  if(name==='enterprise'){ loadExample('ragTenant'); add('Input Guardrail',780,10); add('Output Guardrail',1260,10); add('Agent Orchestrator',570,615); add('Tool Registry',820,615); add('API Tool / Function',1070,615); add('Human Approval Gate',1070,760); add('MCP Client',820,875); add('MCP Gateway',1070,875); add('MCP Server',1320,875); add('AWS Account',1500,455); add('AWS Bedrock',1260,455); add('Monitoring / SIEM',1500,600); add('Secrets Manager / Vault',540,760); connect('Input Guardrail','Model Gateway');connect('LLM / Foundation Model','Output Guardrail');connect('Output Guardrail','AI Product App');connect('AI Product App','Agent Orchestrator');connect('Agent Orchestrator','Tool Registry');connect('Tool Registry','API Tool / Function');connect('Human Approval Gate','API Tool / Function');connect('AI Product App','MCP Client');connect('MCP Client','MCP Gateway');connect('MCP Gateway','MCP Server');connect('Model Gateway','AWS Bedrock');connect('AWS Bedrock','AWS Account');connect('AI Audit Logs','Monitoring / SIEM');connect('AI Product App','Secrets Manager / Vault'); }
  draw(); }
-loadExample('enterprise');
+const presetFromUrl = new URLSearchParams(window.location.search).get('scenario');
+loadExample(presetFromUrl || 'enterprise');
 </script>
 {% endblock %}

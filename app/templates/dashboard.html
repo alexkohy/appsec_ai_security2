@@ -1,2 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+    <h1>Train on AI security failures before they reach production.</h1>
+    <p class="muted" style="max-width:860px;font-size:15px;line-height:1.6">This workspace is now focused on AI security lab execution. Each lab reproduces a real failure mode such as prompt injection, RAG data exposure, model gateway bypass, MCP overexposure, or unsafe agent-tool behavior. Run a scenario, inspect the architecture, and convert the result into evidence and remediation.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <a class="btn" href="/assessments">Open Lab Catalog</a>
+        <a class="btn light" href="/workspace">Open Architecture Workspace</a>
+        <a class="btn dark" href="/findings">Review Findings</a>
+    </div>
+</section>
 
-{% extends 'base.html' %}{% block content %}<div class="topline"><div><h1>AI Security Assessment Dashboard</h1><div class="muted">Security posture across model gateways, guardrails, RAG, agents, MCP, and AI supply chain.</div></div><a class="btn" href="/workspace">Open Architecture Workspace</a></div><div class="grid grid4"><div class="card"><div class="muted">Security Posture</div><div class="metric">{{posture.score}}</div><span class="pill high">Grade {{posture.grade}}</span><p class="small muted">Composite score based on current simulated modules and control coverage.</p></div><div class="card"><div class="muted">Assessment Modules</div><div class="metric">{{posture.total}}</div><span class="pill">Ready</span><p class="small muted">Enterprise AI security modules available in this simulator.</p></div><div class="card"><div class="muted">Critical + High</div><div class="metric">{{posture.high}}</div><span class="pill critical">Simulated risk</span><p class="small muted">Priority areas requiring architecture review and remediation planning.</p></div><div class="card"><div class="muted">Defense Rate</div><div class="metric">{{posture.defense_rate}}%</div><span class="pill">Local controls</span><p class="small muted">Simulated control coverage across gateway, guardrails, RAG, agents and MCP.</p></div></div><div class="grid grid2"><div class="card"><h2>Score Dimensions</h2><p>Model Resilience: {{posture.model_resilience}}%</p><p>Defense Rate: {{posture.defense_rate}}%</p><p>Incident Posture: {{posture.incident_posture}}%</p><p>Compliance: {{posture.compliance}}%</p></div><div class="card"><h2>Finding Severity Heatmap</h2><table class="heat" style="width:100%"><tr><th>Category</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr><tr><td>Prompt Injection</td><td class="crit">1</td><td class="hi">7</td><td class="med">2</td><td class="low">0</td></tr><tr><td>Data Leakage</td><td class="crit">2</td><td class="hi">8</td><td class="med">1</td><td class="low">0</td></tr><tr><td>Agent/MCP</td><td class="crit">3</td><td class="hi">9</td><td class="med">4</td><td class="low">1</td></tr></table></div></div><div class="card"><h2>Assessment Catalog</h2><div class="catalog">{% for id,a in assessments.items() %}<a class="item" href="/assessment/{{id}}"><b>{{id}} · {{a.title}}</b><p class="muted">{{a.objective}}</p><span class="pill {% if a.severity=='Critical' %}critical{% elif a.severity=='High' %}high{% endif %}">{{a.severity}}</span> <span class="pill">{{a.domain}}</span></a>{% endfor %}</div></div>{% endblock %}
+<div class="grid grid4">
+    <div class="card">
+        <div class="muted">AI Security Posture</div>
+        <div class="metric">{{ posture.score }}</div>
+        <span class="pill {% if posture.grade in ['C', 'D'] %}high{% endif %}">Grade {{ posture.grade }}</span>
+        <p class="small muted">Score is recalculated from the actual scenario runs stored in the local reports register.</p>
+    </div>
+    <div class="card">
+        <div class="muted">Focused Lab Scenarios</div>
+        <div class="metric">{{ posture.total }}</div>
+        <span class="pill">AI Security</span>
+        <p class="small muted">The catalog is intentionally smaller and centered on reproducible enterprise AI attack surfaces.</p>
+    </div>
+    <div class="card">
+        <div class="muted">Control Gaps Found</div>
+        <div class="metric">{{ posture.run_summary.control_gaps }}</div>
+        <span class="pill critical">Persisted Findings</span>
+        <p class="small muted">Each gap comes from an executed lab, not a static summary card.</p>
+    </div>
+    <div class="card">
+        <div class="muted">Contained Scenarios</div>
+        <div class="metric">{{ posture.run_summary.contained }}</div>
+        <span class="pill">Resilient Runs</span>
+        <p class="small muted">These runs remained inside expected controls in the local simulator.</p>
+    </div>
+</div>
+
+<div class="grid grid2">
+    <div class="card">
+        <h2 style="margin-top:0">What This Platform Does</h2>
+        <p>Use it as a lab-driven AI security review environment for AppSec and developers.</p>
+        <ul>
+            <li>Replay prompt, RAG, MCP, agent, gateway, and output security scenarios.</li>
+            <li>Use the architecture workspace to explain trust boundaries and control points.</li>
+            <li>Persist run outcomes, evidence indicators, and remediation notes to a local findings register.</li>
+            <li>Keep the focus on controls outside the model rather than broad generic AI content.</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h2 style="margin-top:0">Recent Lab Runs</h2>
+        {% if posture.run_summary.latest_runs %}
+            <table>
+                <tr><th>Time</th><th>Lab</th><th>Outcome</th><th>Severity</th></tr>
+                {% for run in posture.run_summary.latest_runs %}
+                    <tr>
+                        <td>{{ run.timestamp[:19].replace('T', ' ') }}</td>
+                        <td>{{ run.lab_id }} - {{ run.title }}</td>
+                        <td>{{ run.outcome }}</td>
+                        <td>{{ run.severity }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="muted">No lab runs have been recorded yet. Start with the lab catalog and execute a scenario.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="topline">
+        <div>
+            <h2 style="margin:0">Focused Lab Catalog</h2>
+            <div class="muted small">Each lab maps to a specific AI security failure mode and review conversation.</div>
+        </div>
+        <a class="btn light" href="/assessments">View All Labs</a>
+    </div>
+    <div class="catalog">
+        {% for id, lab in labs.items() %}
+            <a class="item" href="/assessment/{{ id }}">
+                <b>{{ id }} - {{ lab.title }}</b>
+                <p class="muted">{{ lab.summary }}</p>
+                <span class="pill {% if lab.severity == 'Critical' %}critical{% elif lab.severity == 'High' %}high{% endif %}">{{ lab.severity }}</span>
+                <span class="pill review">{{ lab.domain }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

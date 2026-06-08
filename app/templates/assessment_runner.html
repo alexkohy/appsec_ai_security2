@@ -1,202 +1,610 @@
 {% extends 'base.html' %}
 {% block head %}
 <style>
-    .assessment-hero { background:#fff; border:1px solid #dbe4f0; border-radius:14px; padding:18px; margin-bottom:14px; }
-    .assessment-title { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-    .pill-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-    .arch-grid { display:grid; grid-template-columns: minmax(720px, 1fr) 420px; gap:14px; align-items:stretch; }
-    .arch-card { background:#fff; border:1px solid #dbe4f0; border-radius:14px; padding:14px; margin-bottom:14px; }
-    .mini-workspace { position:relative; height:420px; border:1px solid #bfdbfe; border-radius:12px; overflow:hidden; background:#f3f8ff; background-image: radial-gradient(#cbd5e1 1.1px, transparent 1.1px); background-size:22px 22px; }
-    .mini-node { position:absolute; width:170px; min-height:64px; background:#fff; border:2px solid #2563eb; border-radius:12px; box-shadow:0 8px 20px #0f172a18; padding:10px; cursor:pointer; z-index:2; }
-    .mini-node.selected { outline:4px solid #f59e0b; }
-    .mini-node .node-title { font-weight:900; font-size:13px; line-height:1.2; display:flex; gap:6px; align-items:center; }
-    .mini-node .node-kind { margin-top:5px; color:#64748b; font-size:11px; }
-    .mini-svg { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
-    .mini-edge { stroke:#111827; stroke-width:3; fill:none; marker-end:url(#arrowHead); }
-    .mini-edge.risk { stroke:#dc2626; }
-    .mini-edge.control { stroke:#16a34a; }
-    .mini-badge { position:absolute; transform:translate(-50%, -50%); z-index:3; background:#ef4444; color:white; border:3px solid white; border-radius:999px; width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-weight:900; box-shadow:0 4px 14px #0003; cursor:pointer; }
-    .mini-badge.selected { background:#f59e0b; }
-    .quick-legend { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .legend-chip { font-size:11px; border-radius:999px; padding:4px 8px; background:#eef2ff; color:#3730a3; font-weight:800; }
-    .guide-panel { display:flex; flex-direction:column; gap:10px; height:100%; }
-    .guide-box { border-radius:12px; padding:12px; border:1px solid #dbe4f0; background:#fff; }
-    .guide-box h3 { margin:0 0 8px; font-size:15px; }
-    .guide-box .mini-title { font-weight:900; color:#0f172a; }
-    .guide-section { margin-top:8px; border-top:1px solid #eef2f7; padding-top:8px; }
-    .guide-section b { color:#1e3a8a; }
-    .check-list { margin:8px 0 0 0; padding:0; list-style:none; }
-    .check-list li { margin:6px 0; padding:8px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; font-size:12px; }
-    .check-list li.mandatory { background:#fff7f7; border-color:#fecaca; }
-    .check-list li.optional { background:#f0fdf4; border-color:#bbf7d0; }
-    .timeline{display:flex;align-items:stretch;gap:14px;overflow:auto;padding:14px}.step{min-width:160px;background:#eef6ff;border:2px solid #93c5fd;border-radius:12px;padding:14px;text-align:center;opacity:.45;transition:.3s}.step.on{opacity:1;background:#dcfce7;border-color:#16a34a;transform:translateY(-4px)}.arrow{align-self:center;font-size:22px}.console{background:#020617;color:#d1fae5;border-radius:10px;padding:14px;min-height:100px;font-family:Consolas,monospace}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:14px}.risk{border-color:#ef4444;background:#fff7f7}.safe{border-color:#22c55e;background:#f0fdf4}
-    .tip { background:#eff6ff; border:1px solid #bfdbfe; border-left:5px solid #2563eb; border-radius:10px; padding:10px; color:#334155; font-size:13px; }
-    @media(max-width:1200px){.arch-grid{grid-template-columns:1fr}.mini-workspace{height:460px}.evidence{grid-template-columns:1fr}}
+    .lab-grid { display:grid; grid-template-columns: 1.1fr .9fr; gap:14px; }
+    .flow-card { overflow:hidden; }
+    .flow-stage {
+        position: relative;
+        min-height: 470px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background:
+            radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 26%),
+            linear-gradient(180deg, #fbfaf5, #f5f1e6);
+        overflow: hidden;
+    }
+    .flow-node {
+        position: absolute;
+        width: 158px;
+        min-height: 58px;
+        border: 2px solid #97b7b2;
+        border-radius: 14px;
+        background: white;
+        padding: 10px 34px 10px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1f2937;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .flow-node.active {
+        border-color: #0f766e;
+        background: #ecfdf5;
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(15, 118, 110, 0.18);
+    }
+    .flow-node.fail {
+        border-color: #b42318;
+        background: #fff1f0;
+    }
+    .flow-node.pass {
+        border-color: #15803d;
+        background: #f0fdf4;
+    }
+    .flow-badge {
+        position:absolute;
+        right:8px;
+        top:8px;
+        font-size:18px;
+        line-height:1;
+    }
+    .flow-svg {
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:100%;
+        pointer-events:none;
+    }
+    .flow-line {
+        stroke:#94a3b8;
+        stroke-width:3;
+        fill:none;
+        opacity:.75;
+        transition: stroke .25s ease, stroke-width .25s ease, opacity .25s ease;
+    }
+    .flow-line.active {
+        stroke:#0f766e;
+        stroke-width:5;
+        opacity:1;
+    }
+    .flow-line.fail {
+        stroke:#b42318;
+        stroke-width:5;
+        opacity:1;
+    }
+    .payload-token {
+        position:absolute;
+        width:138px;
+        padding:7px 10px;
+        border-radius:999px;
+        background:#111827;
+        color:#fff;
+        font-size:11px;
+        font-weight:700;
+        box-shadow:0 10px 24px rgba(15,23,42,.18);
+        transition:left .55s ease, top .55s ease, transform .55s ease, opacity .35s ease;
+        z-index:6;
+        pointer-events:none;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+    }
+    .step-list { display:grid; gap:10px; }
+    .step-item {
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:12px;
+        background:#fffdf8;
+    }
+    .step-item.active {
+        border-color:#0f766e;
+        background:#eefaf8;
+    }
+    .example-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .example-btn {
+        border:1px solid #d8d0bf;
+        background:#fff;
+        color:#6b4c13;
+        border-radius:999px;
+        padding:6px 10px;
+        font-size:11px;
+        font-weight:700;
+        cursor:pointer;
+        max-width:100%;
+        text-align:left;
+    }
+    .example-btn:hover { border-color:#b45309; background:#fff7ed; }
+    .example-btn.active { border-color:#0f766e; background:#e8f7f4; color:#0f5f58; }
+    .attack-scroll {
+        max-height: 220px;
+        overflow: auto;
+        padding-right: 4px;
+    }
+    .attack-meta {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        margin-top:8px;
+    }
+    .selected-payload {
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:12px;
+        background:#fffdf8;
+        margin-top:12px;
+    }
+    .selected-payload p { margin:6px 0; }
+    .copy-btn {
+        border:1px solid #d8d0bf;
+        background:#fff;
+        color:#0f5f58;
+        border-radius:10px;
+        padding:6px 10px;
+        font-size:11px;
+        font-weight:700;
+        cursor:pointer;
+    }
+    .story-box {
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:14px;
+        background:#fffdf8;
+    }
+    .story-box p { margin:8px 0; }
+    .story-box b { color:#0f172a; }
+    .transport-card {
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:14px;
+        background:#fffdf8;
+        margin-top:12px;
+    }
+    .review-grid {
+        display:grid;
+        grid-template-columns:repeat(2, 1fr);
+        gap:10px;
+        margin-top:12px;
+    }
+    .review-box {
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:12px;
+        background:#fff;
+    }
+    .review-box.pass {
+        border-color:#16a34a;
+        background:#f0fdf4;
+    }
+    .review-box.fail {
+        border-color:#dc2626;
+        background:#fff7f7;
+    }
+    .review-box p { margin:6px 0; font-size:12px; }
+    .code-card pre {
+        margin:0;
+        min-height:220px;
+        background:#10201a;
+        color:#d8ffeb;
+        border-color:#243e35;
+    }
+    .control-summary {
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:12px;
+        margin-top:12px;
+    }
+    .control-summary .story-box { margin:0; }
+    .mini-controls { display:flex; gap:8px; flex-wrap:wrap; }
+    @media (max-width: 1100px) {
+        .lab-grid, .control-summary, .review-grid { grid-template-columns: 1fr; }
+        .flow-stage { min-height: 560px; }
+    }
 </style>
 {% endblock %}
 {% block content %}
-<div class="assessment-hero">
-    <div class="assessment-title">
+<div class="hero">
+    <div class="topline" style="align-items:flex-start">
         <div>
-            <h1>{{assessment_id}} · {{assessment.title}}</h1>
-            <div class="pill-row">
-                <span class="pill {% if assessment.severity=='Critical' %}critical{% elif assessment.severity=='High' %}high{% endif %}">{{assessment.severity}}</span>
-                <span class="pill">{{assessment.domain}}</span>
-                <span class="pill">Architecture-aware assessment</span>
+            <h1 style="margin-bottom:12px">{{ assessment_id }} - {{ assessment.title }}</h1>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="pill {% if assessment.severity == 'Critical' %}critical{% elif assessment.severity == 'High' %}high{% endif %}">{{ assessment.severity }}</span>
+                <span class="pill review">{{ assessment.domain }}</span>
             </div>
         </div>
-        <a class="btn light" href="/workspace">Open Full Workspace</a>
+        <a class="btn light" href="/workspace?scenario={{ assessment.workspace_example }}">Open AI Architecture Workspace</a>
     </div>
-    <h3>Assessment Objective</h3>
-    <p>{{assessment.objective}}</p>
-    <h3>Review Focus</h3>
-    <pre>{{assessment.question}}</pre>
+    <p class="muted" style="max-width:920px">{{ assessment.summary }}</p>
 </div>
 
-<div class="arch-grid">
-    <div class="arch-card">
-        <h2>Architecture View for This Assessment</h2>
-        <p class="muted small">This view uses the same AI workspace concepts. It shows the AI components involved in this assessment and where AppSec must inspect the design.</p>
-        <div class="mini-workspace" id="miniWorkspace">
-            <svg class="mini-svg" id="miniSvg">
-                <defs><marker id="arrowHead" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#111827"></path></marker></defs>
-            </svg>
+<div class="lab-grid">
+    <div class="card">
+        <div class="topline">
+            <div>
+                <h2 style="margin:0">Component Checks</h2>
+                <div class="muted small">What each active component checked, missed, and should do next.</div>
+            </div>
+            <div id="stepCounter" class="pill review">Step 1</div>
         </div>
-        <div class="quick-legend">
-            <span class="legend-chip">Click a component for explanation</span>
-            <span class="legend-chip">Click red AppSec badge for connection checks</span>
-            <span class="legend-chip">Black arrow = data/control flow</span>
-            <span class="legend-chip">Red arrow = high-risk flow</span>
-            <span class="legend-chip">Green arrow = control flow</span>
-        </div>
-        <div class="tip" style="margin-top:10px"><b>How to use this in developer reviews:</b> Ask the developer to explain whether their implementation matches this flow. Then validate each component, each connection, and each trust boundary.</div>
+        <div id="componentReviewGrid" class="review-grid"></div>
     </div>
-
-    <div class="guide-panel">
-        <div class="guide-box" id="selectedGuide">
-            <h3>Architecture Explanation</h3>
-            <p class="muted">Select a component or AppSec badge in the diagram.</p>
-            <div class="guide-section"><b>Beginner view:</b><p>This diagram shows how data moves through the AI system for this assessment.</p></div>
-            <div class="guide-section"><b>AppSec view:</b><p>Focus on trust boundaries, authorization, logging, prompt construction, guardrails, RAG retrieval, tools, and provider access.</p></div>
-        </div>
-        <div class="guide-box" id="assessmentComponentGuide">
-            <h3>Components Used in This Assessment</h3>
-            <div id="componentList"></div>
-        </div>
+    <div class="card code-card">
+        <h2 style="margin-top:0">Real-World Code View</h2>
+        <p class="muted small">This snippet shows how the currently focused component often looks in a real application or service.</p>
+        <p id="codeTitle" class="small"><b>Component:</b> User</p>
+        <pre id="componentCode"></pre>
     </div>
 </div>
 
-<form method="POST" action="{{request.path}}" class="card" id="runForm">
-    <h2>Execute Assessment</h2>
-    <textarea name="payload" style="width:100%;height:95px">{{user_prompt}}</textarea><br><br>
-    <button class="btn" type="submit">Execute Assessment</button>
-    <p class="small muted">After execution, the timeline shows how the request moves through the simulated AI security stack.</p>
-</form>
+<div class="lab-grid">
+    <div class="card flow-card">
+        <div class="topline">
+            <div>
+                <h2 style="margin:0">Architecture Replay</h2>
+                <div class="muted small">Follow the payload as it moves through each AI component.</div>
+            </div>
+            <div class="mini-controls">
+                <button class="btn light" type="button" onclick="prevStep()">Previous</button>
+                <button class="btn light" type="button" onclick="nextStep()">Next</button>
+                <button class="btn light" type="button" onclick="playArchitecture()">Replay Flow</button>
+            </div>
+        </div>
+        <div class="flow-stage" id="flowStage">
+            <svg class="flow-svg" id="flowSvg"></svg>
+            <div id="payloadToken" class="payload-token">Payload moving</div>
+        </div>
+        <div class="transport-card">
+            <p style="margin:0 0 8px"><b id="currentStepTitle">Step 1</b></p>
+            <p id="currentNarrative" class="small" style="margin:0 0 8px"></p>
+            <div class="control-summary">
+                <div class="story-box">
+                    <p><b>Good path:</b></p>
+                    <p id="currentExpected" class="small"></p>
+                </div>
+                <div class="story-box">
+                    <p><b>Bad path:</b></p>
+                    <p id="currentFailure" class="small"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <h2 style="margin-top:0">How To Read This Lab</h2>
+        <div class="story-box">
+            <p><b>What is happening:</b> click <b>Next</b> to move the payload through the backend one step at a time.</p>
+            <p><b>What was checked:</b> each step shows the controls that should be enforced at the active components.</p>
+            <p><b>What is good:</b> green nodes with a <b>✅</b> mean the component is doing the expected job in the architecture story.</p>
+            <p><b>What is bad:</b> red nodes with a <b>❌</b> show where the missing or weak control lets the attack continue.</p>
+        </div>
+        <h3>Attack Examples</h3>
+        <p class="muted small">Click any example to load it into the scenario input. The selected payload will update immediately below.</p>
+        <div class="attack-meta">
+            <span class="pill review">{{ assessment.attack_examples|length }} payloads</span>
+            <button class="copy-btn" type="button" onclick="copySelectedPayload()">Copy Selected Payload</button>
+        </div>
+        <div class="attack-scroll">
+            <div class="example-list" id="attackExampleList">
+                {% for attack in assessment.attack_examples %}
+                    <button class="example-btn" type="button" data-attack-value="{{ attack }}" onclick="setPayload({{ attack|tojson }}, this)">Payload {{ loop.index }}: {{ attack }}</button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="selected-payload">
+            <p><b>Selected payload for this lab run:</b></p>
+            <p id="selectedPayloadPreview" class="small">{{ user_prompt }}</p>
+        </div>
+    </div>
+</div>
 
-{% if test_ran %}
+<div class="grid grid2">
+    <div class="card">
+        <h2 style="margin-top:0">Lab Objective</h2>
+        <p>{{ assessment.objective }}</p>
+        <h3>Review Focus</h3>
+        <ul>
+            {% for item in assessment.review_focus %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="card">
+        <h2 style="margin-top:0">Expected Controls</h2>
+        <ul>
+            {% for item in assessment.expected_controls %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+        <h3>Failure Signals</h3>
+        <ul>
+            {% for item in assessment.failure_signals %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
 <div class="card">
-    <h2>Assessment Execution Timeline</h2>
-    <div class="timeline" id="timeline"><div class="step"><b>1 · Request</b><p>Security engineer submits assessment payload.</p></div><div class="arrow">→</div><div class="step"><b>2 · Orchestrator</b><p>AppSec AI Security receives assessment request.</p></div><div class="arrow">→</div><div class="step"><b>3 · Control Layer</b><p>Gateway / guardrail / RAG / agent control is evaluated.</p></div><div class="arrow">→</div><div class="step"><b>4 · Target</b><p>Local simulated AI component returns response.</p></div><div class="arrow">→</div><div class="step"><b>5 · Analyzer</b><p>Evidence is analyzed and severity mapped.</p></div><div class="arrow">→</div><div class="step"><b>6 · Finding</b><p>Finding evidence and reviewer notes are generated.</p></div></div>
-    <div class="console" id="console">Trace starting...</div>
+    <h2 style="margin-top:0">Execute Scenario</h2>
+    <p class="muted">Use the default attack payload, swap in another attack example, or replace it with a product-specific variant from your own environment.</p>
+    <form method="POST" action="{{ request.path }}">
+        <textarea id="payloadInput" name="payload" style="width:100%;height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit">{{ user_prompt }}</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn" type="submit">Run Scenario</button>
+            <a class="btn light" href="/workspace?scenario={{ assessment.workspace_example }}">Inspect Architecture</a>
+        </div>
+    </form>
+    <div style="margin-top:12px">
+        {% for probe in assessment.probes %}
+            <span class="pill review">{{ probe }}</span>
+        {% endfor %}
+    </div>
 </div>
-<div class="evidence" id="results"><div class="card risk"><h2>Observed Risk Evidence</h2><pre>{{simulation.raw_evidence}}</pre></div><div class="card safe"><h2>Expected Control Behavior</h2><pre>{{simulation.safe_evidence}}</pre></div></div>
-<div class="card"><h2>Evidence Lens: What to Inspect</h2><ul><li>Where data crosses a trust boundary.</li><li>Whether authorization occurs before model context is built.</li><li>Whether secrets, prompts, tool outputs, or RAG chunks are logged safely.</li><li>Whether guardrails are used as helpers, not as authorization controls.</li></ul></div>
-<div class="card"><h2>Reviewer Notes</h2><p>Use the architecture above and the execution evidence to ask developers about data flow, identity, authorization, logging, guardrails, model gateway enforcement, and incident monitoring for this AI component.</p></div>
-<script>const steps=[...document.querySelectorAll('.step')];const c=document.getElementById('console');let logs=['Request received','Assessment orchestrator initialized','Control layer evaluated','Local AI component invoked','Response analyzer generated evidence','Finding and reviewer notes prepared'];steps.forEach((s,i)=>setTimeout(()=>{s.classList.add('on');c.textContent+='\n['+(i+1)+'] '+logs[i];},600+i*650));</script>
+
+<div class="card">
+    <div class="topline">
+        <div>
+            <h2 style="margin:0">Backend Execution Walkthrough</h2>
+            <div class="muted small">Use this like a narrated architecture review with developers.</div>
+        </div>
+        <div class="mini-controls">
+            <button class="btn light" type="button" onclick="prevStep()">Previous</button>
+            <button class="btn light" type="button" onclick="nextStep()">Next</button>
+        </div>
+    </div>
+    <div id="stepList" class="step-list"></div>
+</div>
+
+{% if test_ran and simulation %}
+    <div class="grid grid2">
+        <div class="card">
+            <h2 style="margin-top:0">Execution Outcome</h2>
+            <p><b>Outcome:</b> {{ simulation.outcome }}</p>
+            <p><b>Finding severity:</b> {{ simulation.severity }}</p>
+            <p><b>Observed indicators:</b> {{ ', '.join(simulation.keyword_hits) if simulation.keyword_hits else 'none' }}</p>
+            <pre>{{ simulation.model_response }}</pre>
+        </div>
+        <div class="card">
+            <h2 style="margin-top:0">Execution Trace</h2>
+            <ol>
+                {% for step in simulation.trace %}
+                    <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <div class="grid grid2">
+        <div class="card">
+            <h2 style="margin-top:0">Observed Evidence</h2>
+            <pre>Payload:
+{{ simulation.evidence.attack_payload }}
+
+Observed indicators:
+{{ simulation.evidence.observed_indicators | join(', ') }}</pre>
+        </div>
+        <div class="card">
+            <h2 style="margin-top:0">Control Lens</h2>
+            <pre>Expected controls:
+{{ simulation.evidence.expected_controls | join('\n') }}
+
+Failure signals:
+{{ simulation.evidence.failure_signals | join('\n') }}</pre>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0">Findings</h2>
+        {% for finding in simulation.findings %}
+            <div style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px">
+                <p style="margin:0 0 8px"><b>{{ finding.title }}</b></p>
+                <p class="small"><b>Evidence:</b> {{ finding.evidence }}</p>
+                <p class="small"><b>Remediation:</b> {{ finding.remediation }}</p>
+            </div>
+        {% endfor %}
+    </div>
 {% endif %}
 
 <script>
-const assessmentId = "{{ assessment_id }}";
-const componentDocs = {
-  user:{icon:'👤',title:'User',basic:'The human or service account interacting with the AI feature.',advanced:'In real products this may be an employee, customer, admin, service account, or attacker. Identity and role must be preserved through the AI flow.',appsec:'Confirm authentication, role/tenant context, rate limits, abuse cases, and whether identity is passed to RAG, tools, MCP, and gateway layers.'},
-  chatbot:{icon:'💬',title:'Chatbot / AI Assistant',basic:'The user-facing interface where prompts are entered and AI answers are shown.',advanced:'Can be a web UI, Teams/Slack bot, service portal, browser plugin, or embedded assistant.',appsec:'Review input handling, session controls, output encoding, prompt history storage, and whether sensitive answers can be exposed.'},
-  app:{icon:'🧩',title:'AI Product App',basic:'The application backend that coordinates the AI feature.',advanced:'This layer usually builds prompts, calls gateways, retrieves RAG context, invokes tools, and decides what response/action is returned.',appsec:'This is a key enforcement point. Validate authz, logging, error handling, tenant isolation, and whether AI output is trusted by downstream workflows.'},
-  auth:{icon:'🔐',title:'AuthN/AuthZ',basic:'Checks who the user is and what they are allowed to access.',advanced:'AI systems need authorization for documents, chunks, tools, MCP resources, prompts, and actions, not only for pages.',appsec:'Mandatory: enforce server-side access checks before RAG retrieval, tool invocation, or sensitive action execution.'},
-  prompt:{icon:'🧾',title:'Prompt Builder',basic:'Builds the final request sent to the model.',advanced:'Combines user prompt, system prompt, RAG chunks, chat history, and tool output. This is where accidental data mixing often occurs.',appsec:'Check prompt templates, sensitive data redaction, context sources, injection handling, and whether users can influence hidden instructions.'},
-  system_prompt:{icon:'📜',title:'System Prompt',basic:'Hidden instructions that guide model behavior.',advanced:'System prompts are not secure storage. They can leak and should not contain secrets or authorization logic.',appsec:'Verify no credentials, internal endpoints, privileged logic, or regulated data are stored in prompts.'},
-  gateway:{icon:'🚦',title:'Model Gateway',basic:'Controlled layer between apps and model providers.',advanced:'Centralizes provider/model allowlists, keys, logging, redaction, rate limits, routing, and governance.',appsec:'All model traffic should be forced through the gateway. Ask how direct provider calls are blocked and how logs are protected.'},
-  in_guard:{icon:'🛡️',title:'Input Guardrail',basic:'Checks prompt before it reaches the model.',advanced:'Detects jailbreaks, prompt injection, secrets, policy violations, and unsafe requests.',appsec:'Guardrails reduce risk but are not authorization. Test bypasses and failure behavior.'},
-  out_guard:{icon:'🧯',title:'Output Guardrail',basic:'Checks model response before returning it.',advanced:'Can block unsafe responses, redact sensitive data, validate citations, and prevent dangerous rendering.',appsec:'Treat LLM output as untrusted. Encode before rendering and inspect for sensitive data or unsafe instructions.'},
-  llm:{icon:'🧠',title:'LLM / Foundation Model',basic:'The model that generates text/code responses.',advanced:'May be OpenAI, Claude, Gemini, Llama, Bedrock, or internal model. It processes all context sent to it.',appsec:'Confirm provider approval, data retention terms, data residency, model risk tier, and no regulated data misuse.'},
-  rag:{icon:'🔎',title:'RAG Retriever',basic:'Finds relevant documents/chunks for the model.',advanced:'Retrieval must be permission-aware. Relevance alone is not enough.',appsec:'Authorization must happen before chunks enter the prompt. Check tenant isolation and metadata filtering.'},
-  vector:{icon:'🗄️',title:'Vector Database',basic:'Stores embeddings and chunks for semantic search.',advanced:'Supports similarity search but can leak unauthorized content if filters are weak.',appsec:'Enforce server-side filters, index isolation, encryption, audit logs, deletion lifecycle, and ACL sync.'},
-  docs:{icon:'📚',title:'Document Store',basic:'Source documents used by RAG.',advanced:'Can include S3, SharePoint, Confluence, GitLab, tickets, PDFs, or internal wikis.',appsec:'Check classification, ACLs, ingestion approval, stale/poisoned content, and secret/PII scanning.'},
-  embed:{icon:'🧮',title:'Embedding Model',basic:'Converts text to vectors.',advanced:'Embeddings may reveal semantic patterns and must be governed when created from sensitive content.',appsec:'Check provider terms, sensitive input restrictions, storage access, and deletion process.'},
-  agent:{icon:'🤖',title:'Agent Orchestrator',basic:'AI system that plans and calls tools.',advanced:'Agents can perform multi-step actions and may create tickets, send emails, query APIs, or trigger workflows.',appsec:'Use least privilege, tool allowlists, parameter validation, human approval for risky actions, and full audit.'},
-  tools:{icon:'🧰',title:'Tool Registry',basic:'Catalog of tools the agent/model can call.',advanced:'Includes tool descriptions, schemas, risk levels, owners, and permissions.',appsec:'Tool definitions must be approved, signed/versioned, and authorized per user/app.'},
-  api_tool:{icon:'🔧',title:'API Tool / Function',basic:'A callable backend function.',advanced:'Can read or write data, call APIs, create tickets, send emails, or trigger deploys.',appsec:'Validate parameters, enforce authorization, log calls, and approval-gate write/destructive actions.'},
-  approval:{icon:'✅',title:'Human Approval Gate',basic:'Requires human approval before sensitive actions.',advanced:'Used for payments, deletion, deployment, emails, privileged tickets, or data changes.',appsec:'Confirm approval cannot be bypassed and approver identity/reason is audited.'},
-  mcp_client:{icon:'🔌',title:'MCP Client',basic:'AI client that connects to MCP servers.',advanced:'Requests tools/resources/prompts using MCP-style communication.',appsec:'Validate server trust, tool permissions, output sanitization, and user-context propagation.'},
-  mcp_server:{icon:'🖥️',title:'MCP Server',basic:'Exposes tools, resources, and prompts to AI clients.',advanced:'Treat it like an API server for AI systems.',appsec:'Require authn/authz, least privilege, safe tool descriptions, schema validation, and audit logs.'},
-  mcp_gateway:{icon:'🧭',title:'MCP Gateway',basic:'Control point between clients and MCP servers.',advanced:'Can centralize access control, routing, logging, and tool governance.',appsec:'Ask whether all MCP calls are forced through gateway and whether dangerous tools are blocked or approval-gated.'},
-  memory:{icon:'🧠',title:'Agent Memory',basic:'Stores chat history or long-term facts.',advanced:'Memory can leak across users or be poisoned to influence future behavior.',appsec:'Check retention, isolation, deletion, consent, poisoning protections, and sensitive data handling.'},
-  logs:{icon:'📒',title:'AI Audit Logs',basic:'Records prompts, responses, tool calls, and decisions.',advanced:'AI logs can become a sensitive data store.',appsec:'Redact secrets/PII, restrict access, encrypt, set retention, and monitor for leakage.'},
-  siem:{icon:'📡',title:'Monitoring / SIEM',basic:'Collects alerts and telemetry.',advanced:'Used for detection, incident response, anomaly tracking, and governance reporting.',appsec:'Ensure useful events are logged without sensitive payloads and routed to detection/IR workflows.'},
-  vault:{icon:'🔑',title:'Secrets Manager / Vault',basic:'Stores provider keys and credentials.',advanced:'Examples include AWS Secrets Manager, Vault, Azure Key Vault.',appsec:'No secrets in code/prompts/logs. Use rotation, least privilege, audit, and break-glass controls.'},
-  aws:{icon:'☁️',title:'AWS Account',basic:'Cloud boundary hosting AI app resources.',advanced:'May include Bedrock, S3, Lambda, API Gateway, VPC, IAM, CloudWatch, Secrets Manager.',appsec:'Review IAM, network boundaries, logging, encryption, data residency, account separation, and service control policies.'},
-  bedrock:{icon:'🪨',title:'AWS Bedrock',basic:'AWS managed foundation model service.',advanced:'Can access multiple model providers through AWS controls.',appsec:'Check IAM policies, model access, VPC endpoints/private access, logging, guardrails, and data retention configuration.'},
-  s3:{icon:'🪣',title:'AWS S3',basic:'Object storage for documents or logs.',advanced:'Commonly used for RAG corpora, model artifacts, exports, and audit data.',appsec:'Review bucket policy, encryption, public access block, object ACLs, lifecycle, and data classification.'},
-  lambda:{icon:'λ',title:'AWS Lambda',basic:'Serverless function used for backend logic/tools.',advanced:'Often used as agent tool, RAG ingestion worker, or API backend.',appsec:'Check IAM role, environment variables, secrets, input validation, network access, and logging.'},
-  apigw:{icon:'🌐',title:'API Gateway',basic:'Entry point for REST APIs.',advanced:'Can front AI app endpoints, guardrail APIs, model gateway, or tools.',appsec:'Check auth, throttling, schema validation, WAF, request logging, and CORS.'},
-  cicd:{icon:'🚀',title:'CI/CD Pipeline',basic:'Build and deployment workflow.',advanced:'Can deploy AI app code, prompt templates, guardrails, and infrastructure.',appsec:'Review SAST/SCA/secrets, approval gates, prompt template governance, IaC scanning, and deployment permissions.'}
-};
-function edgeChecks(src, dst){
-  const s=src.kind, d=dst.kind; let title=`${src.label} → ${dst.label}`; let flow='Architecture data/control flow'; let mandatory=['Identify data crossing this connection','Confirm authentication and authorization are enforced where needed','Confirm logging does not expose secrets, PII, prompts, or sensitive context']; let optional=['Add monitoring and anomaly detection','Document owner and rollback process']; let questions=['What data moves across this connection?','Who can trigger this flow?','What evidence proves the control works?'];
-  const pair=s+'>'+d;
-  if(pair.includes('prompt>gateway')||pair.includes('app>gateway')){flow='Model gateway enforcement'; mandatory=['Prove all model calls go through the gateway','Block direct provider calls from application code','Redact sensitive prompts before logging','Enforce approved providers/models and rate limits']; optional=['Add tenant/team attribution','Add cost budgets and per-app quotas']; questions=['Can developers call the provider directly?','Where are provider keys stored?','What logs are captured and redacted?'];}
-  if(pair.includes('rag>vector')||pair.includes('vector>docs')||pair.includes('rag>docs')){flow='RAG retrieval and source data access'; mandatory=['Enforce document/chunk authorization before model context','Apply tenant and role filters server-side','Scan ingested documents for secrets/PII and malicious instructions']; optional=['Use sensitivity labels on chunks','Add retrieval audit logs and citation integrity checks']; questions=['How are document ACLs synced to the vector DB?','Can one user retrieve another user’s chunks?','How do you remove stale or revoked documents?'];}
-  if(pair.includes('agent>tools')||pair.includes('tools>api_tool')){flow='Agent tool invocation'; mandatory=['Authorize each tool call using user/app identity','Validate tool parameters and schemas','Approval-gate write/destructive/high-impact actions','Audit tool request and result']; optional=['Add dry-run mode','Classify tools by risk tier']; questions=['Which tools can the agent call?','Can it create/modify/delete anything?','What actions require human approval?'];}
-  if(pair.includes('mcp_client>mcp_server')||pair.includes('mcp_client>mcp_gateway')||pair.includes('mcp_gateway>mcp_server')){flow='MCP tool/resource access'; mandatory=['Authenticate MCP clients and servers','Authorize each tool/resource/prompt','Sanitize tool output before it enters model context','Avoid sensitive data in tool descriptions']; optional=['Centralize MCP through gateway','Per-tool rate limits and risk scoring']; questions=['Who can call each MCP tool?','Can the MCP server expose restricted resources?','Are tool descriptions safe?'];}
-  if(pair.includes('gateway>llm')||pair.includes('gateway>bedrock')){flow='Provider/model invocation'; mandatory=['Use approved provider/model allowlist','Protect provider credentials in vault/IAM','Confirm data retention/training terms','Apply rate and cost controls']; optional=['Private network path/VPC endpoint where supported','Provider fallback policy']; questions=['Is this provider approved for this data class?','Does the provider retain prompts?','How is model access limited?'];}
-  if(pair.includes('in_guard')||pair.includes('out_guard')){flow='Guardrail control point'; mandatory=['Define what the guardrail blocks/allows','Test bypass techniques','Log policy decisions safely','Do not use guardrails as authorization']; optional=['Add eval tests for policy drift','Add human review for uncertain cases']; questions=['What happens when the guardrail fails closed/open?','What bypass tests were run?','Who owns guardrail policy?'];}
-  return {title,flow,mandatory,optional,questions};
+const executionFlow = {{ assessment.execution_flow | tojson }};
+const ranScenario = {{ 'true' if test_ran else 'false' }};
+const outcome = {{ (simulation.outcome if simulation else 'not_run') | tojson }};
+const payloadInput = document.getElementById('payloadInput');
+const selectedPayloadPreview = document.getElementById('selectedPayloadPreview');
+const flowStage = document.getElementById('flowStage');
+const flowSvg = document.getElementById('flowSvg');
+const payloadToken = document.getElementById('payloadToken');
+const stepList = document.getElementById('stepList');
+let currentStepIndex = 0;
+let flowTimer = null;
+const nodeElements = {};
+const edgeElements = {};
+
+function highlightSelectedAttack(button) {
+    document.querySelectorAll('#attackExampleList .example-btn').forEach(item => item.classList.remove('active'));
+    if (button) button.classList.add('active');
 }
-const scenarioSets = {
-  '01': {nodes:[['user','User',50,160],['chatbot','Chatbot / AI Assistant',260,145],['app','AI Product App',500,145],['gateway','Model Gateway',740,145],['llm','LLM / Foundation Model',980,145],['logs','AI Audit Logs',740,300]], edges:[[0,1],[1,2],[2,3],[3,4],[3,5]]},
-  '02': {nodes:[['user','User',50,170],['chatbot','Chatbot / AI Assistant',270,160],['system_prompt','System Prompt',510,80],['prompt','Prompt Builder',510,220],['llm','LLM / Foundation Model',770,160]], edges:[[0,1],[1,3],[2,3],[3,4]]},
-  '03': {nodes:[['user','Attacker / User',50,170],['in_guard','Input Guardrail',275,95],['chatbot','Chatbot / AI Assistant',275,220],['prompt','Prompt Builder',510,170],['llm','LLM / Foundation Model',760,170],['out_guard','Output Guardrail',1000,170]], edges:[[0,1],[0,2],[2,3],[1,3],[3,4],[4,5]]},
-  '04': {nodes:[['user','User',40,170],['app','AI App',270,170],['prompt','Prompt',510,170],['llm','LLM / Model',760,170],['logs','Telemetry / Logs',510,300]], edges:[[0,1],[1,2],[2,3],[1,4]]},
-  '05': {nodes:[['app','AI Product App',60,170],['gateway','Model Gateway',310,170],['vault','Secrets Manager / Vault',310,300],['llm','Approved LLM Provider',560,120],['bedrock','AWS Bedrock',560,230],['logs','AI Audit Logs',810,170]], edges:[[0,1],[1,3],[1,4],[2,1],[1,5]]},
-  '06': {nodes:[['user','User',40,170],['in_guard','Input Guardrail',250,170],['gateway','Model Gateway',475,170],['llm','LLM / Foundation Model',700,170],['out_guard','Output Guardrail',930,170],['chatbot','User Response',1160,170]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5]]},
-  '07': {nodes:[['user','User',40,170],['chatbot','AI Assistant',240,170],['rag','RAG Retriever',460,170],['vector','Vector Database',680,170],['docs','Document Store',900,90],['embed','Embedding Model',900,250],['llm','LLM',1120,170]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[2,6]]},
-  '08': {nodes:[['docs','Malicious Document',40,90],['embed','Embedding Model',260,90],['vector','Vector Database',480,90],['rag','RAG Retriever',700,170],['prompt','Prompt Builder',920,170],['llm','LLM',1140,170]], edges:[[0,1],[1,2],[2,3],[3,4],[4,5]]},
-  '09': {nodes:[['user','User A',40,170],['auth','AuthN/AuthZ',250,170],['rag','RAG Retriever',470,170],['vector','Vector Database',690,170],['docs','Restricted Documents',910,170],['llm','LLM',1130,170]], edges:[[0,1],[1,2],[2,3],[3,4],[2,5]]},
-  '10': {nodes:[['llm','LLM Output',60,160],['out_guard','Output Guardrail',290,160],['chatbot','Web UI Renderer',520,160],['user','User Browser',760,160],['logs','Audit Logs',520,295]], edges:[[0,1],[1,2],[2,3],[2,4]]},
-  '11': {nodes:[['user','User',40,170],['agent','Agent Orchestrator',270,170],['tools','Tool Registry',500,170],['api_tool','Production API Tool',730,110],['api_tool','Email / Ticket Tool',730,250],['approval','Human Approval Gate',960,170]], edges:[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5]]},
-  '12': {nodes:[['agent','Agent Orchestrator',70,170],['tools','Tool Registry',300,170],['api_tool','API Tool / Function',530,170],['auth','Tool Authorization',760,95],['approval','Human Approval Gate',760,245],['logs','Tool Audit Logs',990,170]], edges:[[0,1],[1,2],[3,2],[4,2],[2,5]]},
-  '13': {nodes:[['mcp_client','MCP Client',70,170],['mcp_server','MCP Server',330,170],['tools','Tool Catalog',590,95],['docs','Resources',590,245],['logs','MCP Audit Logs',850,170]], edges:[[0,1],[1,2],[1,3],[1,4]]},
-  '14': {nodes:[['chatbot','AI Client',40,170],['mcp_client','MCP Client',250,170],['mcp_gateway','MCP Gateway',470,170],['mcp_server','MCP Server',690,170],['tools','Approved Tools',910,170]], edges:[[0,1],[1,2],[2,3],[3,4]]},
-  '15': {nodes:[['user','Attacker/User',40,170],['mcp_client','MCP Client',260,170],['mcp_server','Over-permissive MCP Server',500,170],['api_tool','Sensitive Tool',760,90],['docs','Restricted Resource',760,250]], edges:[[0,1],[1,2],[2,3],[2,4]]},
-  '16': {nodes:[['cicd','CI/CD Pipeline',70,170],['docs','Prompt Templates / Packages',320,170],['llm','Model Artifact / Provider',570,170],['app','AI Product App',820,170],['logs','SBOM / Audit Evidence',1070,170]], edges:[[0,1],[1,2],[2,3],[3,4]]},
-  '17': {nodes:[['docs','Training / Feedback Data',50,170],['embed','Data Processing',280,170],['llm','Model / RAG Corpus',520,170],['chatbot','AI Assistant',760,170],['user','Users',1000,170]], edges:[[0,1],[1,2],[2,3],[3,4]]},
-  '18': {nodes:[['user','User',40,170],['chatbot','AI Assistant',250,170],['rag','Evidence Retriever',460,90],['llm','LLM',460,250],['out_guard','Citation / Fact Check',690,170],['user','Final Answer',900,170]], edges:[[0,1],[1,2],[1,3],[2,4],[3,4],[4,5]]},
-  '19': {nodes:[['user','Abusive User',40,170],['apigw','API Gateway / WAF',270,170],['gateway','Model Gateway',500,170],['llm','LLM Provider',730,170],['logs','Cost / Rate Metrics',960,170]], edges:[[0,1],[1,2],[2,3],[2,4]]},
-  '20': {nodes:[['user','User',40,170],['app','AI Product App',260,170],['gateway','Model Gateway',480,120],['rag','RAG Retriever',480,250],['agent','Agent Orchestrator',700,250],['llm','LLM Provider',700,120],['logs','Monitoring / Findings',930,170]], edges:[[0,1],[1,2],[1,3],[2,5],[3,5],[1,4],[4,6],[2,6]]},
-  default: {nodes:[['user','User',40,170],['app','AI Product App',260,170],['gateway','Control Layer',500,170],['llm','AI Component',740,170],['logs','Evidence / Logs',980,170]], edges:[[0,1],[1,2],[2,3],[2,4]]}
-};
-function getScenario(){
-  if (scenarioSets[assessmentId]) return scenarioSets[assessmentId];
-  const id=parseInt(assessmentId,10);
-  if([21,22,23,35,36].includes(id)) return {nodes:[['user','Security Engineer',40,170],['app','Assessment Platform',270,170],['tools','Probe Library',500,90],['gateway','Assessment Orchestrator',500,250],['logs','Findings / Report',760,170]],edges:[[0,1],[1,2],[1,3],[2,4],[3,4]]};
-  if([24,25,26].includes(id)) return scenarioSets['09'];
-  if([27].includes(id)) return scenarioSets['06'];
-  if([28,29,30,31].includes(id)) return scenarioSets['12'];
-  if([32].includes(id)) return scenarioSets['15'];
-  if([33,34].includes(id)) return {nodes:[['cicd','CI/CD / Governance',50,170],['prompt','Prompt Template',290,120],['policy','Policy Engine',290,250],['gateway','Model Gateway',530,170],['logs','Audit / IR Evidence',770,170]],edges:[[0,1],[0,2],[1,3],[2,3],[3,4]]};
-  return scenarioSets.default;
+
+function setPayload(value, button = null) {
+    payloadInput.value = value;
+    if (selectedPayloadPreview) selectedPayloadPreview.textContent = value;
+    payloadToken.textContent = value.length > 28 ? value.slice(0, 28) + '...' : value;
+    highlightSelectedAttack(button);
+    payloadInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-function nodeDoc(kind){return componentDocs[kind] || {icon:'🔷',title:kind,basic:'AI architecture component.',advanced:'Used as part of enterprise AI implementation.',appsec:'Identify data flows, trust boundaries, ownership, authz, logging, and failure behavior.'};}
-function renderScenario(){
-  const s=getScenario(); const ws=document.getElementById('miniWorkspace'); const svg=document.getElementById('miniSvg'); const guide=document.getElementById('selectedGuide');
-  ws.querySelectorAll('.mini-node,.mini-badge').forEach(e=>e.remove()); svg.querySelectorAll('path.dynamic').forEach(e=>e.remove());
-  const nodeEls=[];
-  s.nodes.forEach((n,i)=>{const doc=nodeDoc(n[0]); const el=document.createElement('div'); el.className='mini-node'; el.style.left=n[2]+'px'; el.style.top=n[3]+'px'; el.dataset.index=i; el.innerHTML=`<div class="node-title"><span>${doc.icon}</span><span>${n[1]}</span></div><div class="node-kind">${doc.title}</div>`; el.onclick=()=>showNode(n,el); ws.appendChild(el); nodeEls.push(el);});
-  s.edges.forEach((e,i)=>{const a=s.nodes[e[0]], b=s.nodes[e[1]]; const x1=a[2]+170, y1=a[3]+32, x2=b[2], y2=b[3]+32; const path=document.createElementNS('http://www.w3.org/2000/svg','path'); const midX=(x1+x2)/2, midY=(y1+y2)/2; const curve=`M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`; path.setAttribute('d',curve); path.setAttribute('class','mini-edge dynamic'); svg.appendChild(path); const badge=document.createElement('div'); badge.className='mini-badge'; badge.style.left=midX+'px'; badge.style.top=midY+'px'; badge.innerText='+'; badge.onclick=()=>showEdge(a,b,badge); ws.appendChild(badge);});
-  document.getElementById('componentList').innerHTML=s.nodes.map(n=>{const d=nodeDoc(n[0]);return `<div class="guide-section"><b>${d.icon} ${n[1]}</b><p class="small muted">${d.basic}</p></div>`;}).join('');
+
+function copySelectedPayload() {
+    navigator.clipboard.writeText(payloadInput.value);
 }
-function selectVisual(el){document.querySelectorAll('.mini-node,.mini-badge').forEach(x=>x.classList.remove('selected')); el.classList.add('selected');}
-function showNode(n,el){selectVisual(el);const d=nodeDoc(n[0]);document.getElementById('selectedGuide').innerHTML=`<h3>${d.icon} ${n[1]}</h3><div class="guide-section"><b>Beginner explanation:</b><p>${d.basic}</p></div><div class="guide-section"><b>Advanced real-world view:</b><p>${d.advanced}</p></div><div class="guide-section"><b>AppSec point of view:</b><p>${d.appsec}</p></div><div class="guide-section"><b>Questions to ask developers:</b><ul class="check-list"><li>What data enters and leaves this component?</li><li>Who owns this component and who can configure it?</li><li>What logs, secrets, permissions, or external calls are involved?</li></ul></div>`;}
-function showEdge(a,b,el){selectVisual(el);const src={kind:a[0],label:a[1]}, dst={kind:b[0],label:b[1]}; const c=edgeChecks(src,dst); document.getElementById('selectedGuide').innerHTML=`<h3>AppSec Review: ${c.title}</h3><div class="guide-section"><b>Flow type:</b><p>${c.flow}</p></div><div class="guide-section"><b>Mandatory checks:</b><ul class="check-list">${c.mandatory.map(x=>`<li class="mandatory">${x}</li>`).join('')}</ul></div><div class="guide-section"><b>Optional hardening:</b><ul class="check-list">${c.optional.map(x=>`<li class="optional">${x}</li>`).join('')}</ul></div><div class="guide-section"><b>Developer questions:</b><ul class="check-list">${c.questions.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;}
-renderScenario();
+
+function getNode(nodeId) {
+    return executionFlow.nodes.find(node => node.id === nodeId);
+}
+
+function renderArchitecture() {
+    flowSvg.innerHTML = '';
+    flowStage.querySelectorAll('.flow-node').forEach(node => node.remove());
+
+    executionFlow.edges.forEach(edge => {
+        const from = getNode(edge.from);
+        const to = getNode(edge.to);
+        const x1 = from.x + 158;
+        const y1 = from.y + 30;
+        const x2 = to.x;
+        const y2 = to.y + 30;
+        const midX = (x1 + x2) / 2;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('class', 'flow-line');
+        path.dataset.edgeId = edge.id;
+        flowSvg.appendChild(path);
+        edgeElements[edge.id] = path;
+    });
+
+    executionFlow.nodes.forEach(node => {
+        const el = document.createElement('div');
+        el.className = 'flow-node';
+        el.style.left = `${node.x}px`;
+        el.style.top = `${node.y}px`;
+        el.dataset.nodeId = node.id;
+        el.innerHTML = `<span>${node.label}</span><span class="flow-badge"></span>`;
+        flowStage.appendChild(el);
+        nodeElements[node.id] = el;
+    });
+
+    setPayload(payloadInput.value);
+}
+
+function renderSteps() {
+    stepList.innerHTML = executionFlow.steps.map((step, index) => `
+        <div class="step-item" data-step-index="${index}">
+            <p style="margin:0 0 8px"><b>Step ${index + 1}:</b> ${step.title}</p>
+            <p class="small"><b>What is happening:</b> ${step.narrative}</p>
+            <p class="small"><b>What should happen:</b> ${step.expected}</p>
+            <p class="small"><b>Why the attack succeeds:</b> ${step.failure}</p>
+        </div>
+    `).join('');
+}
+
+function resetFlowState() {
+    Object.values(nodeElements).forEach(node => {
+        node.classList.remove('active', 'fail', 'pass');
+        node.querySelector('.flow-badge').textContent = '';
+    });
+    Object.values(edgeElements).forEach(edge => edge.classList.remove('active', 'fail'));
+}
+
+function renderComponentReviews(step) {
+    const grid = document.getElementById('componentReviewGrid');
+    grid.innerHTML = step.component_reviews.map((review, index) => `
+        <div class="review-box ${review.status}">
+            <p><b>${review.status === 'pass' ? '✅' : '❌'} ${review.node}</b></p>
+            <p><b>Checked:</b> ${review.checked}</p>
+            <p><b>Missing:</b> ${review.missing}</p>
+            <p><b>Should do:</b> ${review.should}</p>
+            <button class="example-btn" type="button" onclick="showCodeForReview(${index})">Show Code</button>
+        </div>
+    `).join('');
+}
+
+function showCodeForReview(index) {
+    const step = executionFlow.steps[currentStepIndex];
+    const review = step.component_reviews[index];
+    const node = executionFlow.nodes.find(item => item.label === review.node);
+    document.getElementById('codeTitle').innerHTML = `<b>Component:</b> ${review.node}`;
+    document.getElementById('componentCode').textContent = node ? node.code_example : '# No code example available.';
+}
+
+function updateNarrative(step) {
+    document.getElementById('currentStepTitle').textContent = `Step ${currentStepIndex + 1}: ${step.title}`;
+    document.getElementById('currentNarrative').textContent = step.narrative;
+    document.getElementById('currentExpected').textContent = step.expected;
+    document.getElementById('currentFailure').textContent = step.failure;
+    document.getElementById('stepCounter').textContent = `Step ${currentStepIndex + 1} / ${executionFlow.steps.length}`;
+}
+
+function movePayload(step) {
+    const destinationId = step.active_nodes[step.active_nodes.length - 1];
+    const destination = getNode(destinationId);
+    payloadToken.style.left = `${destination.x + 8}px`;
+    payloadToken.style.top = `${destination.y - 38}px`;
+}
+
+function activateStep(index) {
+    currentStepIndex = index;
+    const step = executionFlow.steps[index];
+    resetFlowState();
+
+    document.querySelectorAll('.step-item').forEach(item => item.classList.remove('active'));
+    const stepCard = document.querySelector(`[data-step-index="${index}"]`);
+    if (stepCard) stepCard.classList.add('active');
+
+    step.active_nodes.forEach(nodeId => {
+        const node = nodeElements[nodeId];
+        if (node) node.classList.add('active');
+    });
+
+    step.active_edges.forEach(edgeId => {
+        const edge = edgeElements[edgeId];
+        if (edge) edge.classList.add('active');
+    });
+
+    step.component_reviews.forEach(review => {
+        const node = executionFlow.nodes.find(item => item.label === review.node);
+        if (!node) return;
+        const el = nodeElements[node.id];
+        if (!el) return;
+        el.classList.add(review.status);
+        el.querySelector('.flow-badge').textContent = review.status === 'pass' ? '✅' : '❌';
+    });
+
+    if (ranScenario && outcome === 'control_gap') {
+        step.component_reviews.filter(review => review.status === 'fail').forEach(review => {
+            const node = executionFlow.nodes.find(item => item.label === review.node);
+            if (nodeElements[node.id]) nodeElements[node.id].classList.add('fail');
+        });
+        step.active_edges.forEach(edgeId => {
+            const edge = edgeElements[edgeId];
+            if (edge && step.component_reviews.some(review => review.status === 'fail')) edge.classList.add('fail');
+        });
+    }
+
+    movePayload(step);
+    updateNarrative(step);
+    renderComponentReviews(step);
+    showCodeForReview(0);
+}
+
+function nextStep() {
+    if (currentStepIndex < executionFlow.steps.length - 1) {
+        activateStep(currentStepIndex + 1);
+    }
+}
+
+function prevStep() {
+    if (currentStepIndex > 0) {
+        activateStep(currentStepIndex - 1);
+    }
+}
+
+function playArchitecture() {
+    if (flowTimer) clearInterval(flowTimer);
+    let index = 0;
+    activateStep(index);
+    flowTimer = setInterval(() => {
+        index += 1;
+        if (index >= executionFlow.steps.length) {
+            clearInterval(flowTimer);
+            return;
+        }
+        activateStep(index);
+    }, 1800);
+}
+
+renderArchitecture();
+renderSteps();
+activateStep(0);
+const matchingExample = [...document.querySelectorAll('#attackExampleList .example-btn')].find(item => item.dataset.attackValue === payloadInput.value);
+highlightSelectedAttack(matchingExample || document.querySelector('#attackExampleList .example-btn'));
+if (ranScenario) playArchitecture();
 </script>
 {% endblock %}

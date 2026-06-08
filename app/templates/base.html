@@ -1,5 +1,200 @@
-
-<!doctype html><html><head><meta charset="utf-8"><title>AppSec AI Security Platform</title><style>
-:root{--bg:#f6f8fb;--panel:#fff;--ink:#111827;--muted:#64748b;--blue:#2563eb;--line:#d9e2ef;--nav:#0b1220;--green:#16a34a;--red:#dc2626;--orange:#ea580c;--purple:#7c3aed}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}a{color:#1d4ed8;text-decoration:none}pre{white-space:pre-wrap;word-break:break-word;background:#f3f4f6;border-radius:8px;padding:12px;font-size:13px}.layout{display:flex;min-height:100vh}.sidebar{width:230px;background:var(--nav);color:white;padding:16px 14px;position:fixed;top:0;bottom:0;overflow:auto}.brand{font-weight:800;font-size:22px}.sub{font-size:11px;color:#cbd5e1;margin-bottom:18px}.nav-title{font-size:11px;text-transform:uppercase;color:#94a3b8;margin:16px 0 8px;border-top:1px solid #334155;padding-top:12px}.sidebar a{display:block;color:#e5e7eb;font-size:13px;padding:7px 4px;border-radius:6px}.sidebar a:hover{background:#1e293b}.main{margin-left:230px;padding:22px;flex:1}.topline{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:14px}.btn{background:#2563eb;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}.btn.dark{background:#111827}.btn.light{background:#eef2ff;color:#1d4ed8}.btn.warn{background:#ea580c}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.grid{display:grid;gap:14px}.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}.metric{font-size:34px;font-weight:800}.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;background:#e8f7ee;color:#166534}.pill.high{background:#fff7ed;color:#9a3412}.pill.critical{background:#fee2e2;color:#991b1b}.muted{color:#64748b}.small{font-size:12px}.heat td{padding:9px;border-radius:6px}.crit{background:#fecaca}.hi{background:#fed7aa}.med{background:#fef3c7}.low{background:#dcfce7}.catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.catalog .item{background:#fff;border:1px solid #dbe4f0;border-radius:10px;padding:14px}.catalog .item:hover{border-color:#2563eb;box-shadow:0 6px 20px #0001}@media(max-width:1000px){.grid2,.grid3,.grid4,.catalog{grid-template-columns:1fr}.sidebar{position:static;width:100%}.main{margin-left:0}.layout{display:block}}
-</style>{% block head %}{% endblock %}</head><body><div class="layout"><aside class="sidebar"><div class="brand">AppSec AI Security</div><div class="sub">Enterprise AI security assessment platform · local simulation mode</div><div class="nav-title">Platform</div><a href="/">Dashboard</a><a href="/workspace">Architecture Workspace</a><a href="/scan/new">Configure Assessment</a><a href="/assessments">Assessment Catalog</a><a href="/probes">Probe Library</a><a href="/findings">Findings</a><a href="/architecture">AI Infrastructure Guide</a><a href="/design/lab-blueprint">Assessment Blueprint</a><div class="nav-title">Modules</div>{% if assessments is defined %}{% for id,a in assessments.items() %}<a href="/assessment/{{id}}">{{id}} · {{a.title}}</a>{% endfor %}{% endif %}</aside><main class="main">{% block content %}{% endblock %}</main></div></body></html>
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>AppSec AI Security Labs</title>
+    <style>
+        :root {
+            --bg: #f4efe3;
+            --panel: #fffdf8;
+            --ink: #162118;
+            --muted: #5f6e60;
+            --line: #d8d0bf;
+            --accent: #0f766e;
+            --accent-2: #b45309;
+            --danger: #b42318;
+            --success: #166534;
+            --nav: #182418;
+            --nav-2: #243629;
+            --soft: #efe7d3;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top left, #fff7e6 0, transparent 28%),
+                radial-gradient(circle at top right, #e2f7f4 0, transparent 22%),
+                linear-gradient(180deg, #f8f3e8 0%, #f1ecdf 100%);
+            color: var(--ink);
+        }
+        a { color: #0b5f59; text-decoration: none; }
+        pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: #f6f1e7;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 13px;
+        }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--nav) 0%, var(--nav-2) 100%);
+            color: white;
+            padding: 20px 16px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            overflow: auto;
+        }
+        .brand {
+            font-weight: 800;
+            font-size: 28px;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+        }
+        .sub {
+            font-size: 12px;
+            color: #d5dfd2;
+            margin: 10px 0 18px;
+            line-height: 1.5;
+        }
+        .nav-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #95ab98;
+            margin: 16px 0 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            padding-top: 12px;
+            letter-spacing: 0.08em;
+        }
+        .sidebar a {
+            display: block;
+            color: #edf4eb;
+            font-size: 13px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+        }
+        .sidebar a:hover { background: rgba(255, 255, 255, 0.08); }
+        .main { margin-left: 260px; padding: 28px; flex: 1; }
+        .topline {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn.dark { background: #13261d; }
+        .btn.light { background: #e3f3f0; color: #0f5f58; }
+        .btn.warn { background: var(--accent-2); }
+        .card {
+            background: rgba(255, 253, 248, 0.95);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 30px rgba(52, 52, 40, 0.05);
+        }
+        .grid { display: grid; gap: 14px; }
+        .grid2 { grid-template-columns: 1fr 1fr; }
+        .grid3 { grid-template-columns: repeat(3, 1fr); }
+        .grid4 { grid-template-columns: repeat(4, 1fr); }
+        .metric { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; }
+        .pill {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 11px;
+            font-weight: 800;
+            background: #e3f5e8;
+            color: var(--success);
+        }
+        .pill.high { background: #ffedd5; color: #9a3412; }
+        .pill.critical { background: #fee4e2; color: var(--danger); }
+        .pill.review { background: #fdf1c7; color: #92400e; }
+        .muted { color: var(--muted); }
+        .small { font-size: 12px; }
+        .catalog { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .catalog .item {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .catalog .item:hover {
+            border-color: #7ac0b7;
+            box-shadow: 0 10px 26px rgba(15, 118, 110, 0.08);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+        }
+        .hero {
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 24px;
+            background:
+                linear-gradient(135deg, rgba(15, 118, 110, 0.12), transparent 45%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 252, 247, 0.95));
+            margin-bottom: 16px;
+        }
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 40px;
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            max-width: 900px;
+        }
+        @media (max-width: 1100px) {
+            .grid2, .grid3, .grid4, .catalog { grid-template-columns: 1fr; }
+            .sidebar { position: static; width: 100%; }
+            .main { margin-left: 0; }
+            .layout { display: block; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">AppSec AI<br>Security Labs</div>
+            <div class="sub">Scenario-driven AI security labs for AppSec teams and developers. Reproduce attacks, inspect architecture, and capture findings locally.</div>
+            <div class="nav-title">Core</div>
+            <a href="/">Dashboard</a>
+            <a href="/assessments">Lab Catalog</a>
+            <a href="/workspace">AI Architecture Workspace</a>
+            <a href="/scan/new">Run a New Scenario</a>
+            <a href="/findings">Findings Register</a>
+            <a href="/probes">Probe Library</a>
+            <div class="nav-title">Guidance</div>
+            <a href="/learning">Learning Module</a>
+            <a href="/architecture">Architecture Review Guide</a>
+            <a href="/design/lab-blueprint">Lab Design Blueprint</a>
+            <div class="nav-title">Labs</div>
+            {% if labs is defined %}
+                {% for id, lab in labs.items() %}
+                    <a href="/assessment/{{ id }}">{{ id }} - {{ lab.title }}</a>
+                {% endfor %}
+            {% endif %}
+        </aside>
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

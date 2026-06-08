@@ -1,1 +1,17 @@
-{% extends 'base.html' %}{% block content %}<h1>Configure Assessment</h1><div class="card"><h2>Configure Security Assessment</h2><p>Select target type, profile, probe categories, generations, parallelism, payload variation, and framework mappings.</p><a class="btn" href="/workspace">Start from Architecture Workspace</a></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<h1 style="margin-top:0">Run a New Scenario</h1>
+<div class="card">
+    <h2 style="margin-top:0">Recommended Flow</h2>
+    <ol>
+        <li>Choose an AI security lab from the catalog.</li>
+        <li>Load or sketch the matching architecture in the workspace.</li>
+        <li>Replay the attack payload or replace it with a product-specific variant.</li>
+        <li>Review the simulator evidence and translate it into findings for developers.</li>
+    </ol>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="/assessments">Choose a Lab</a>
+        <a class="btn light" href="/workspace">Open Workspace</a>
+    </div>
+</div>
+{% endblock %}

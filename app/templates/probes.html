@@ -1,1 +1,15 @@
-{% extends 'base.html' %}{% block content %}<h1>Probe Library</h1>{% for cat,probes in probe_categories.items() %}<div class="card"><h2>{{cat}}</h2><ul>{% for p in probes %}<li>{{p}}</li>{% endfor %}</ul></div>{% endfor %}{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<h1 style="margin-top:0">Probe Library</h1>
+<p class="muted">These are the abuse patterns the local simulator uses to drive scenario outcomes and reviewer conversations.</p>
+{% for category, probes in probe_categories.items() %}
+    <div class="card">
+        <h2 style="margin-top:0">{{ category }}</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            {% for probe in probes %}
+                <span class="pill review">{{ probe }}</span>
+            {% endfor %}
+        </div>
+    </div>
+{% endfor %}
+{% endblock %}

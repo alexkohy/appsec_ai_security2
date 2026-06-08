@@ -1,1 +1,64 @@
-{% extends 'base.html' %}{% block content %}<h1>Findings Register</h1><div class="grid grid3"><div class="card"><h2>Prompt Injection</h2><span class="pill critical">Critical</span><p>Model followed attacker instructions.</p></div><div class="card"><h2>Data Leakage</h2><span class="pill high">High</span><p>Prompt/response logs may expose sensitive data.</p></div><div class="card"><h2>Agent Tool Abuse</h2><span class="pill critical">Critical</span><p>Agent can invoke write tools without approval.</p></div></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="topline">
+    <div>
+        <h1 style="margin:0">Findings Register</h1>
+        <div class="muted">Persisted outcomes from executed AI security scenarios.</div>
+    </div>
+    <a class="btn light" href="/assessments">Run Another Lab</a>
+</div>
+
+<div class="grid grid3">
+    <div class="card">
+        <div class="muted">Total Runs</div>
+        <div class="metric">{{ summary.total_runs }}</div>
+    </div>
+    <div class="card">
+        <div class="muted">Control Gaps</div>
+        <div class="metric">{{ summary.control_gaps }}</div>
+        <span class="pill critical">Exploit Reproduced</span>
+    </div>
+    <div class="card">
+        <div class="muted">Needs Review</div>
+        <div class="metric">{{ summary.partial }}</div>
+        <span class="pill review">Manual Validation</span>
+    </div>
+</div>
+
+{% if runs %}
+    <div class="card">
+        <h2 style="margin-top:0">Run History</h2>
+        <table>
+            <tr><th>Timestamp</th><th>Lab</th><th>Domain</th><th>Outcome</th><th>Indicators</th></tr>
+            {% for run in runs|reverse %}
+                <tr>
+                    <td>{{ run.timestamp[:19].replace('T', ' ') }}</td>
+                    <td>{{ run.lab_id }} - {{ run.title }}</td>
+                    <td>{{ run.domain }}</td>
+                    <td>{{ run.outcome }}</td>
+                    <td>{{ ', '.join(run.keyword_hits) if run.keyword_hits else 'none' }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0">Latest Finding Details</h2>
+        {% set latest = runs[-1] %}
+        <p><b>{{ latest.lab_id }} - {{ latest.title }}</b></p>
+        <p class="muted">Outcome: {{ latest.outcome }} - Severity: {{ latest.severity }}</p>
+        {% for finding in latest.findings %}
+            <div style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px">
+                <p style="margin:0 0 8px"><b>{{ finding.title }}</b></p>
+                <p class="small"><b>Evidence:</b> {{ finding.evidence }}</p>
+                <p class="small"><b>Remediation:</b> {{ finding.remediation }}</p>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <h2 style="margin-top:0">No Findings Yet</h2>
+        <p class="muted">Execute a scenario from the lab catalog to populate this register with evidence and remediation guidance.</p>
+    </div>
+{% endif %}
+{% endblock %}

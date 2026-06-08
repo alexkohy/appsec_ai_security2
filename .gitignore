@@ -6,5 +6,6 @@ __pycache__/
 .pytest_cache/
 logs/*.log
 !logs/.gitkeep
+reports/*.json
 .DS_Store
 *.zip

@@ -1,1 +1,29 @@
-{% extends 'base.html' %}{% block content %}<h1>Assessment Catalog</h1><div class='catalog'>{% for id,a in assessments.items() %}<a class='item' href='/assessment/{{id}}'><b>{{id}} · {{a.title}}</b><p class='muted'>{{a.objective}}</p><span class='pill'>{{a.domain}}</span></a>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<div class="topline">
+    <div>
+        <h1 style="margin:0">AI Security Lab Catalog</h1>
+        <div class="muted">A tighter set of scenario-driven labs focused on enterprise AI control failures.</div>
+    </div>
+    <a class="btn" href="/workspace">Open Workspace</a>
+</div>
+
+<div class="catalog">
+    {% for id, lab in labs.items() %}
+        <a class="item" href="/assessment/{{ id }}">
+            <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+                <b>{{ id }} - {{ lab.title }}</b>
+                <span class="pill {% if lab.severity == 'Critical' %}critical{% elif lab.severity == 'High' %}high{% endif %}">{{ lab.severity }}</span>
+            </div>
+            <p class="muted">{{ lab.summary }}</p>
+            <p class="small"><b>Domain:</b> {{ lab.domain }}</p>
+            <p class="small"><b>Why it matters:</b> {{ lab.objective }}</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                {% for tag in lab.tags %}
+                    <span class="pill review">{{ tag }}</span>
+                {% endfor %}
+            </div>
+        </a>
+    {% endfor %}
+</div>
+{% endblock %}

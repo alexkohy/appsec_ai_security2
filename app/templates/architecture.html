@@ -1,1 +1,26 @@
-{% extends 'base.html' %}{% block content %}<h1>AI Infrastructure Guide</h1><div class="card"><h2>Enterprise AI Components</h2><p>Review AI apps across prompt builders, gateways, guardrails, RAG, vector DB, agents, MCP, logging, monitoring, cloud and CI/CD.</p></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<h1 style="margin-top:0">Architecture Review Guide</h1>
+<div class="grid grid2">
+    <div class="card">
+        <h2 style="margin-top:0">Review Every AI Flow Like This</h2>
+        <ul>
+            <li>Start at the user-controlled input and mark the first trust boundary.</li>
+            <li>Trace prompt construction, retrieval, tool access, provider calls, and logging.</li>
+            <li>Ask which controls exist outside the model and what evidence proves them.</li>
+            <li>Record where authorization, redaction, approval, and output validation occur.</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h2 style="margin-top:0">High-Value AI Security Control Points</h2>
+        <ul>
+            <li>Prompt builder and system prompt governance.</li>
+            <li>Model gateway enforcement and provider allowlists.</li>
+            <li>RAG retrieval authorization and tenant isolation.</li>
+            <li>Agent tool permissions and approval gates.</li>
+            <li>MCP client/server trust and output sanitization.</li>
+            <li>Audit logging, redaction, retention, and detection.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

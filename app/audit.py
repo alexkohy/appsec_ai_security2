@@ -3,6 +3,8 @@ import os
 import re
 from datetime import datetime, timezone
 
+from app.config import Config
+
 RAW_LOG_FILE = 'logs/audit_raw.log'
 SAFE_LOG_FILE = 'logs/audit_safe.log'
 
@@ -30,6 +32,9 @@ def redact_data(value):
 
 
 def write_audit_event(event_type: str, data: dict) -> None:
+    if not Config.ENABLE_AUDIT_LOG:
+        return
+
     os.makedirs('logs', exist_ok=True)
 
     raw_event = {
@@ -38,8 +43,9 @@ def write_audit_event(event_type: str, data: dict) -> None:
         'data': data,
     }
 
-    with open(RAW_LOG_FILE, 'a', encoding='utf-8') as file:
-        file.write(json.dumps(raw_event) + '\n')
+    if Config.ENABLE_RAW_AUDIT_LOG:
+        with open(RAW_LOG_FILE, 'a', encoding='utf-8') as file:
+            file.write(json.dumps(raw_event) + '\n')
 
     safe_event = {
         'timestamp': raw_event['timestamp'],
