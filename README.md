@@ -2,6 +2,8 @@
 
 Scenario-driven AI security lab platform for AppSec teams and developers.
 
+Repository: `https://github.com/alexkohy/appsec_ai_security2`
+
 The app is focused on reproducing real AI security failure modes locally:
 
 - Prompt injection
